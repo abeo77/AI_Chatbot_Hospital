@@ -1,0 +1,47 @@
+[
+  {
+    "id": 3,
+    "user_id": null,
+    "conversation_id": 9,
+    "question": "hi",
+    "answer": null,
+    "created_at": "2025-07-01 03:28:07.585328",
+    "topic_id": null
+  },
+  {
+    "id": 4,
+    "user_id": null,
+    "conversation_id": 10,
+    "question": "How many patients are in the database?",
+    "answer": null,
+    "created_at": "2025-07-01 03:32:40.132564",
+    "topic_id": null
+  },
+  {
+    "id": 5,
+    "user_id": null,
+    "conversation_id": 11,
+    "question": "How many patients are in the database?",
+    "answer": null,
+    "created_at": "2025-07-01 03:35:28.910394",
+    "topic_id": null
+  },
+  {
+    "id": 6,
+    "user_id": null,
+    "conversation_id": 12,
+    "question": "Show me all patients",
+    "answer": "\n\nSELECT * FROM Patients;",
+    "created_at": "2025-07-01 03:57:02.816146",
+    "topic_id": null
+  },
+  {
+    "id": 7,
+    "user_id": null,
+    "conversation_id": 13,
+    "question": "How many patients are there?",
+    "answer": "\n\nSELECT COUNT(*) FROM Patients;",
+    "created_at": "2025-07-01 04:03:48.593309",
+    "topic_id": null
+  }
+]

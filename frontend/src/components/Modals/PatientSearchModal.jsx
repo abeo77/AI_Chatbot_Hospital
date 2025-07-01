@@ -1,0 +1,255 @@
+import React, { useState } from 'react';
+import LoadingSpinner from '../UI/LoadingSpinner';
+import PatientDetailsModal from './PatientDetailsModal';
+
+const PatientSearchModal = () => {
+  const [searchQuery, setSearchQuery] = useState('');
+  const [searchType, setSearchType] = useState('name');
+  const [results, setResults] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+  const [hasSearched, setHasSearched] = useState(false);
+  const [selectedPatientId, setSelectedPatientId] = useState(null);
+  const [showPatientDetails, setShowPatientDetails] = useState(false);
+
+  const handleSearch = async (e) => {
+    e.preventDefault();
+    
+    if (!searchQuery.trim()) {
+      setError('Please enter a search term');
+      return;
+    }
+
+    setLoading(true);
+    setError('');
+    setHasSearched(true);
+
+    try {
+      const response = await fetch('/api/v0/search/patients', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          query: searchQuery.trim(),
+          type: searchType
+        })
+      });
+
+      const data = await response.json();
+
+      if (response.ok) {
+        setResults(data.results || []);
+      } else {
+        setError(data.error || 'Search failed. Please try again.');
+        setResults([]);
+      }
+    } catch (error) {
+      console.error('Search error:', error);
+      setError('Network error. Please check your connection and try again.');
+      setResults([]);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const formatDate = (dateString) => {
+    if (!dateString) return 'N/A';
+    return new Date(dateString).toLocaleDateString('en-US', {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric'
+    });
+  };
+
+  const handlePatientClick = (patient) => {
+    setSelectedPatientId(patient.patient_id);
+    setShowPatientDetails(true);
+  };
+
+  const handleClosePatientDetails = () => {
+    setShowPatientDetails(false);
+    setSelectedPatientId(null);
+  };
+
+  return (
+    <div>
+      {/* Search Form */}
+      <div className="mb-8">
+        <form onSubmit={handleSearch} className="space-y-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {/* Search Type */}
+            <div>
+              <label className="block text-base font-medium text-gray-700 dark:text-gray-300 mb-3">
+                Search By
+              </label>
+              <select
+                value={searchType}
+                onChange={(e) => setSearchType(e.target.value)}
+                className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 text-base"
+              >
+                <option value="name">Patient Name</option>
+                <option value="id">Patient ID</option>
+                <option value="phone">Phone Number</option>
+              </select>
+            </div>
+
+            {/* Search Query */}
+            <div>
+              <label className="block text-base font-medium text-gray-700 dark:text-gray-300 mb-3">
+                Search Term
+              </label>
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder={`Enter ${searchType === 'name' ? 'patient name' : searchType}...`}
+                className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 text-base"
+              />
+            </div>
+          </div>
+
+          {/* Search Button */}
+          <div className="flex justify-center">
+            <button
+              type="submit"
+              disabled={loading}
+              className="px-8 py-3 bg-blue-600 hover:bg-blue-700 disabled:bg-gray-400 text-white font-semibold rounded-lg transition-all duration-200 flex items-center text-base shadow-lg hover:shadow-xl transform hover:-translate-y-0.5"
+            >
+              {loading ? (
+                <>
+                  <i className="fas fa-spinner fa-spin mr-3"></i>
+                  Searching...
+                </>
+              ) : (
+                <>
+                  <i className="fas fa-search mr-3"></i>
+                  Search Patients
+                </>
+              )}
+            </button>
+          </div>
+        </form>
+      </div>
+
+      {/* Error Message */}
+      {error && (
+        <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-4 mb-6">
+          <div className="flex items-center">
+            <i className="fas fa-exclamation-triangle text-red-500 mr-3 text-base"></i>
+            <p className="text-base text-red-700 dark:text-red-400">{error}</p>
+          </div>
+        </div>
+      )}
+
+      {/* Loading State */}
+      {loading && (
+        <div className="flex justify-center py-12">
+          <LoadingSpinner size="lg" text="Searching patients..." />
+        </div>
+      )}
+
+      {/* Results */}
+      {!loading && hasSearched && (
+        <div className="border border-gray-200 dark:border-gray-600 rounded-lg shadow-sm overflow-hidden">
+          <div className="px-6 py-4 border-b border-gray-200 dark:border-gray-600 bg-gray-50 dark:bg-gray-800">
+            <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100">
+              Search Results
+              {results.length > 0 && (
+                <span className="ml-3 text-base font-normal text-gray-500 dark:text-gray-400">
+                  ({results.length} patient{results.length !== 1 ? 's' : ''} found)
+                </span>
+              )}
+            </h3>
+          </div>
+
+          {results.length === 0 ? (
+            <div className="p-12 text-center">
+              <i className="fas fa-search text-4xl text-gray-400 mb-4"></i>
+              <p className="text-lg text-gray-500 dark:text-gray-400 mb-2">No patients found</p>
+              <p className="text-base text-gray-400 dark:text-gray-500">
+                Try adjusting your search criteria or search terms
+              </p>
+            </div>
+          ) : (
+            <div className="overflow-x-auto rounded-lg">
+              <table className="w-full text-sm">
+                <thead className="bg-gray-50 dark:bg-gray-700">
+                  <tr>
+                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                      Patient ID
+                    </th>
+                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                      Name
+                    </th>
+                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                      Birth Date
+                    </th>
+                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                      Gender
+                    </th>
+                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                      Contact
+                    </th>
+                  </tr>
+                </thead>
+                <tbody className="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
+                  {results.map((patient, index) => (
+                    <tr
+                      key={index}
+                      className="hover:bg-gray-50 dark:hover:bg-gray-700 cursor-pointer transition-colors"
+                      onClick={() => handlePatientClick(patient)}
+                      title="Click to view patient details"
+                    >
+                      <td className="px-4 py-3 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-gray-100">
+                        {patient.patient_id || 'N/A'}
+                      </td>
+                      <td className="px-4 py-3 whitespace-nowrap text-sm text-gray-900 dark:text-gray-100">
+                        <div>
+                          <div className="font-medium">{patient.first_name} {patient.last_name}</div>
+                        </div>
+                      </td>
+                      <td className="px-4 py-3 whitespace-nowrap text-sm text-gray-900 dark:text-gray-100">
+                        {formatDate(patient.date_of_birth)}
+                      </td>
+                      <td className="px-4 py-3 whitespace-nowrap text-sm text-gray-900 dark:text-gray-100">
+                        <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${
+                          patient.gender === 'M'
+                            ? 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200'
+                            : patient.gender === 'F'
+                            ? 'bg-pink-100 text-pink-800 dark:bg-pink-900 dark:text-pink-200'
+                            : 'bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200'
+                        }`}>
+                          {patient.gender === 'M' ? 'Male' : patient.gender === 'F' ? 'Female' : 'N/A'}
+                        </span>
+                      </td>
+                      <td className="px-4 py-3 text-sm text-gray-900 dark:text-gray-100">
+                        <div>
+                          {patient.phone && (
+                            <div className="text-xs">
+                              <i className="fas fa-phone mr-1"></i>
+                              {patient.phone}
+                            </div>
+                          )}
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Patient Details Modal */}
+      <PatientDetailsModal
+        isOpen={showPatientDetails}
+        onClose={handleClosePatientDetails}
+        patientId={selectedPatientId}
+      />
+    </div>
+  );
+};
+
+export default PatientSearchModal;
