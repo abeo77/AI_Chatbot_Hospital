@@ -320,7 +320,7 @@ const Dashboard = () => {
 
   const loadOverviewStats = async () => {
     try {
-      const response = await fetch('/api/v0/dashboard/overview');
+      const response = await fetch('/api/v1/dashboard/overview');
       const data = await response.json();
       
       if (response.ok) {
@@ -338,9 +338,9 @@ const Dashboard = () => {
 
   const loadPatientDemographics = async () => {
     try {
-      const response = await fetch('/api/v0/dashboard/patient-demographics');
+      const response = await fetch('/api/v1/dashboard/patient-demographics');
       const data = await response.json();
-      
+
       setWidgets(prev => ({
         ...prev,
         patientDemographics: {
@@ -363,9 +363,9 @@ const Dashboard = () => {
 
   const loadConsultationTrends = async () => {
     try {
-      const response = await fetch('/api/v0/dashboard/consultation-trends');
+      const response = await fetch('/api/v1/dashboard/consultation-trends');
       const data = await response.json();
-      
+
       setWidgets(prev => ({
         ...prev,
         consultationTrends: {
@@ -388,9 +388,9 @@ const Dashboard = () => {
 
   const loadDepartmentStats = async () => {
     try {
-      const response = await fetch('/api/v0/dashboard/department-stats');
+      const response = await fetch('/api/v1/dashboard/department-stats');
       const data = await response.json();
-      
+
       setWidgets(prev => ({
         ...prev,
         departmentStats: {
@@ -413,7 +413,7 @@ const Dashboard = () => {
 
   const loadRecentActivity = async () => {
     try {
-      const response = await fetch('/api/v0/dashboard/recent-activity');
+      const response = await fetch('/api/v1/dashboard/recent-activity');
       const data = await response.json();
       
       setWidgets(prev => ({

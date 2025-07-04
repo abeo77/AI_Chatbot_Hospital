@@ -104,11 +104,15 @@ class Config:
     
     @property
     def vanna_config(self):
+        # Get absolute path to backend directory and create chromadb path
+        backend_dir = os.path.dirname(os.path.abspath(__file__))
+        chromadb_path = os.path.join(backend_dir, 'chromadb')
+
         return {
             'model': self.OLLAMA_MODEL,
             'dialect': 'PostgreSQL',
             'language': 'English',
             'host': self.OLLAMA_HOST,
             'max_tokens': 14000,
-            'path': './chromadb'  # Custom path for ChromaDB storage
+            'path': chromadb_path  # Absolute path for ChromaDB storage
         }

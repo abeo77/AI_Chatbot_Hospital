@@ -31,7 +31,7 @@ const DoctorSearchModal = () => {
     setHasSearched(true);
 
     try {
-      const response = await fetch('/api/v0/search/doctors', {
+      const response = await fetch('/api/v1/search/doctors', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json'

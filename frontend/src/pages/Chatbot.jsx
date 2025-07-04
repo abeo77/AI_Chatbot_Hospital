@@ -64,7 +64,7 @@ const Chatbot = () => {
     });
 
     // Build API URL - use direct backend URL for EventSource
-    let apiUrl = `http://localhost:8000/api/v0/generate_sql?question=${encodeURIComponent(question)}`;
+    let apiUrl = `http://localhost:8000/api/v1/sql/generate_sql?question=${encodeURIComponent(question)}`;
     if (currentVannaId) {
       apiUrl += `&existing_id=${currentVannaId}`;
     }
@@ -432,7 +432,7 @@ const Chatbot = () => {
     }, 3000); // After 3 seconds, assume correction is happening
 
     try {
-      const response = await fetch(`/api/v0/run_sql?id=${vannaId}`);
+      const response = await fetch(`/api/v1/sql/run_sql?id=${vannaId}`);
       const data = await response.json();
 
       // Clear the correction timer since we got a response
@@ -548,7 +548,7 @@ const Chatbot = () => {
     });
 
     try {
-      const eventSource = new EventSource(`http://localhost:8000/api/v0/generate_summary_stream?id=${vannaId}`);
+      const eventSource = new EventSource(`http://localhost:8000/api/v1/analysis/generate_summary_stream?id=${vannaId}`);
       let summaryAccumulated = '';
       let summaryFirstChunkProcessed = false;
       let summaryIsThinking = false;
@@ -648,7 +648,7 @@ const Chatbot = () => {
     });
 
     try {
-      const response = await fetch(`/api/v0/generate_plotly_figure?id=${vannaId}`);
+      const response = await fetch(`/api/v1/analysis/generate_plotly_figure?id=${vannaId}`);
       const data = await response.json();
 
       // Remove loading message

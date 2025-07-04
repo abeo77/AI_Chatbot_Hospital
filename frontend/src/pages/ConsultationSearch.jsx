@@ -45,7 +45,7 @@ const ConsultationSearch = () => {
         date_to: dateTo
       };
 
-      const response = await fetch('/api/v0/search/consultations', {
+      const response = await fetch('/api/v1/search/consultations', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json'

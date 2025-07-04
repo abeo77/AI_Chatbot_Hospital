@@ -26,7 +26,7 @@ const DoctorDetailsModal = ({ isOpen, onClose, doctorId, onPatientClick, onConsu
     setError('');
     
     try {
-      const response = await fetch(`/api/v0/doctors/${doctorId}/details`);
+      const response = await fetch(`/api/v1/doctors/${doctorId}/details`);
       const data = await response.json();
       
       if (response.ok) {

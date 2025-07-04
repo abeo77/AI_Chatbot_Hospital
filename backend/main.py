@@ -140,11 +140,10 @@ app = FastAPI(
     description="""
     AI-powered hospital management system with natural language SQL queries
 
-    ## API Versioning
+    ## API Endpoints - V1 Only
 
-    This API supports multiple versions:
+    All API endpoints use the `/api/v1/` prefix:
 
-    ### V1 (Current Stable) - `/api/v1/`
     - **Health**: `/api/v1/health`
     - **Authentication**: `/api/v1/auth/` (login, logout, me)
     - **SQL Generation**: `/api/v1/sql/` (generate_sql, run_sql)
@@ -152,15 +151,11 @@ app = FastAPI(
     - **Dashboard**: `/api/v1/dashboard/` (statistics, metrics)
     - **Search**: `/api/v1/search/` (patients, consultations, doctors)
 
-    ### V0 (Legacy) - `/api/v0/` and legacy paths
-    - Maintained for backward compatibility
-    - New development should use V1 endpoints
-
     ## Authentication
     Most endpoints require Bearer token authentication.
     Use `/api/v1/auth/login` to obtain an access token.
     """,
-    version="1.1.0",
+    version="2.0.0",
     lifespan=lifespan
 )
 
@@ -176,7 +171,7 @@ app.add_middleware(
 app.add_middleware(TrustedHostMiddleware, allowed_hosts=["*"])
 
 # Add API versioning middleware
-app.add_middleware(APIVersionMiddleware, api_version="1.1.0")
+app.add_middleware(APIVersionMiddleware, api_version="2.0.0")
 
 # Request/Response middleware for performance monitoring
 @app.middleware("http")
@@ -197,30 +192,21 @@ async def global_exception_handler(request: Request, exc: Exception):
         content={"type": "error", "error": "An unexpected error occurred. Please try again later."}
     )
 
-# Include API routers BEFORE mounting static files
+# Include API routers
 
 # ============================================================================
-# API VERSIONING STRATEGY
+# API V1 ROUTES - SINGLE VERSION STRATEGY
 # ============================================================================
-# v0: Legacy endpoints for backward compatibility
-# v1: Current stable API version with proper versioning for ALL endpoints
+# All endpoints use /api/v1/ prefix for consistency and future-proofing
 # ============================================================================
 
-# V1 API Routes (Current stable version - ALL endpoints properly versioned)
-app.include_router(main_router, prefix="/api/v1", tags=["v1-health"])
-app.include_router(auth_router, prefix="/api/v1/auth", tags=["v1-authentication"])
-app.include_router(sql_router, prefix="/api/v1/sql", tags=["v1-sql"])
-app.include_router(analysis_router, prefix="/api/v1/analysis", tags=["v1-analysis"])
-app.include_router(dashboard_router, prefix="/api/v1", tags=["v1-dashboard"])  # Dashboard routes already include /dashboard
-app.include_router(search_router, prefix="/api/v1", tags=["v1-search"])  # Search routes already include /search
-
-# V0 API Routes (Legacy - for backward compatibility)
-app.include_router(main_router, prefix="", tags=["v0-health"])  # Legacy health endpoint
-app.include_router(auth_router, prefix="/auth", tags=["v0-authentication"])  # Legacy auth
-app.include_router(sql_router, prefix="/api/v0", tags=["v0-sql"])
-app.include_router(analysis_router, prefix="/api/v0", tags=["v0-analysis"])
-app.include_router(dashboard_router, prefix="/api/v0", tags=["v0-dashboard"])
-app.include_router(search_router, prefix="/api/v0", tags=["v0-search"])
+# V1 API Routes (All endpoints properly versioned)
+app.include_router(main_router, prefix="/api/v1", tags=["health"])
+app.include_router(auth_router, prefix="/api/v1/auth", tags=["authentication"])
+app.include_router(sql_router, prefix="/api/v1/sql", tags=["sql"])
+app.include_router(analysis_router, prefix="/api/v1/analysis", tags=["analysis"])
+app.include_router(dashboard_router, prefix="/api/v1", tags=["dashboard"])  # Dashboard routes already include /dashboard
+app.include_router(search_router, prefix="/api/v1", tags=["search"])  # Search routes already include /search
 
 # Static files mounting disabled - using React frontend instead
 # app.mount("/", StaticFiles(directory="static", html=True), name="static")

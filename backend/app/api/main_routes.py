@@ -22,13 +22,13 @@ async def health_check(request: Request):
 async def get_api_version():
     """Get API version information"""
     return {
-        "api_version": "1.1.0",
+        "api_version": "2.0.0",
         "current_version": "v1",
-        "supported_versions": ["v1", "v0"],
+        "supported_versions": ["v1"],
         "version_info": {
             "v1": {
                 "status": "stable",
-                "description": "Current stable API version with comprehensive versioning",
+                "description": "Current stable API version - all endpoints use /api/v1/ prefix",
                 "base_path": "/api/v1",
                 "endpoints": {
                     "health": "/api/v1/health",
@@ -38,36 +38,24 @@ async def get_api_version():
                     "dashboard": "/api/v1/dashboard/",
                     "search": "/api/v1/search/"
                 }
-            },
-            "v0": {
-                "status": "legacy",
-                "description": "Legacy API version maintained for backward compatibility",
-                "base_path": "/api/v0",
-                "note": "New development should use v1 endpoints"
             }
         },
-        "migration_guide": {
-            "from_v0_to_v1": {
-                "health": "/health -> /api/v1/health",
-                "auth": "/auth/* -> /api/v1/auth/*",
-                "sql": "/api/v0/* -> /api/v1/sql/*",
-                "analysis": "/api/v0/* -> /api/v1/analysis/*",
-                "dashboard": "/api/v0/* -> /api/v1/dashboard/*",
-                "search": "/api/v0/* -> /api/v1/search/*"
-            }
+        "notes": {
+            "migration_complete": "All legacy v0 endpoints have been removed",
+            "single_version": "API now uses single version strategy with v1 endpoints only"
         }
     }
 
 @router.get("/endpoints")
 async def get_all_endpoints():
-    """Get comprehensive list of all API endpoints with versions"""
+    """Get comprehensive list of all API endpoints"""
     return {
         "api_documentation": {
             "title": "Hospital Assistant System API",
-            "version": "1.1.0",
-            "description": "Complete endpoint reference for all API versions"
+            "version": "2.0.0",
+            "description": "Complete endpoint reference - V1 endpoints only"
         },
-        "v1_endpoints": {
+        "endpoints": {
             "base_path": "/api/v1",
             "health": {
                 "GET /api/v1/health": "Health check endpoint",
@@ -104,35 +92,10 @@ async def get_all_endpoints():
                 "GET /api/v1/search/test": "Search API test endpoint"
             }
         },
-        "v0_endpoints": {
-            "note": "Legacy endpoints maintained for backward compatibility",
-            "health": {
-                "GET /health": "Legacy health check"
-            },
-            "authentication": {
-                "POST /auth/login": "Legacy user login",
-                "POST /auth/logout": "Legacy user logout",
-                "GET /auth/me": "Legacy get current user"
-            },
-            "sql": {
-                "GET /api/v0/generate_sql": "Legacy SQL generation",
-                "GET /api/v0/run_sql": "Legacy SQL execution"
-            },
-            "analysis": {
-                "GET /api/v0/generate_summary_stream": "Legacy streaming summary",
-                "GET /api/v0/generate_plotly_figure": "Legacy chart generation"
-            },
-            "dashboard": {
-                "GET /api/v0/dashboard/*": "Legacy dashboard endpoints"
-            },
-            "search": {
-                "GET /api/v0/search/*": "Legacy search endpoints"
-            }
-        },
-        "recommendations": {
-            "new_development": "Use v1 endpoints (/api/v1/*) for all new development",
-            "migration": "Migrate existing integrations from v0 to v1 when possible",
-            "deprecation": "v0 endpoints may be deprecated in future versions"
+        "notes": {
+            "version_strategy": "Single version API - all endpoints use /api/v1/ prefix",
+            "migration_complete": "Legacy v0 endpoints have been removed",
+            "development": "All development uses v1 endpoints for consistency"
         }
     }
 
