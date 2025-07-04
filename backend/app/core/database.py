@@ -437,6 +437,184 @@ def setup_vanna():
             sql="SELECT e.TypeExamen, COUNT(*) as usage_count, COUNT(DISTINCT e.ID_probleme) as unique_cases, DATE_TRUNC('month', e.DateExamen) as month FROM Examens_comp e WHERE e.DateExamen >= CURRENT_DATE - INTERVAL '6 months' GROUP BY e.TypeExamen, DATE_TRUNC('month', e.DateExamen) ORDER BY month DESC, usage_count DESC"
         )
 
+        # Add more question-SQL pairs for specialized medical queries
+
+        # Patient demographic queries
+        vn.train(
+            question="Show me the distribution of patients by gender",
+            sql="SELECT Sexe, COUNT(*) as count FROM Patients GROUP BY Sexe ORDER BY count DESC"
+        )
+
+        vn.train(
+            question="What is the age range of our patients?",
+            sql="SELECT MIN(EXTRACT(YEAR FROM AGE(CURRENT_DATE, DateNaissance))) as youngest, MAX(EXTRACT(YEAR FROM AGE(CURRENT_DATE, DateNaissance))) as oldest FROM Patients WHERE DateNaissance IS NOT NULL"
+        )
+
+        vn.train(
+            question="How many patients do we have in each age decade?",
+            sql="SELECT FLOOR(EXTRACT(YEAR FROM AGE(CURRENT_DATE, DateNaissance))/10)*10 as decade, COUNT(*) FROM Patients WHERE DateNaissance IS NOT NULL GROUP BY decade ORDER BY decade"
+        )
+
+        # Doctor performance metrics
+        vn.train(
+            question="Which doctor sees the most patients per day on average?",
+            sql="SELECT m.Nom, m.Prenom, m.Specialite, COUNT(c.ID_probleme) / COUNT(DISTINCT DATE(c.DateConsultation)) as avg_patients_per_day FROM Medecins m JOIN Consult_prob c ON m.ID_medecin = c.ID_medecin GROUP BY m.ID_medecin, m.Nom, m.Prenom, m.Specialite HAVING COUNT(DISTINCT DATE(c.DateConsultation)) > 5 ORDER BY avg_patients_per_day DESC"
+        )
+
+        vn.train(
+            question="Which doctors have the highest rate of repeat consultations?",
+            sql="SELECT m.Nom, m.Prenom, m.Specialite, COUNT(c.ID_probleme) as total_consultations, COUNT(DISTINCT c.ID_patient) as unique_patients, ROUND(COUNT(c.ID_probleme)::DECIMAL / COUNT(DISTINCT c.ID_patient), 2) as consultations_per_patient FROM Medecins m JOIN Consult_prob c ON m.ID_medecin = c.ID_medecin GROUP BY m.ID_medecin, m.Nom, m.Prenom, m.Specialite HAVING COUNT(DISTINCT c.ID_patient) >= 10 ORDER BY consultations_per_patient DESC"
+        )
+
+        # Treatment effectiveness queries
+        vn.train(
+            question="Which medications are most effective for treating hypertension?",
+            sql="SELECT m.Nom as medication, COUNT(DISTINCT c.ID_probleme) as cases_treated, AVG(b_after.TensionSystolique - b_before.TensionSystolique) as avg_systolic_reduction FROM Medicaments m JOIN Prescriptions pr ON m.ID_medicament = pr.ID_medicament JOIN Consult_prob c ON pr.ID_probleme = c.ID_probleme JOIN Diagnostics d ON c.ID_probleme = d.ID_probleme JOIN Biometrie b_before ON c.ID_patient = b_before.ID_patient AND b_before.ID_probleme = c.ID_probleme LEFT JOIN Biometrie b_after ON c.ID_patient = b_after.ID_patient AND b_after.DateMesure > pr.DatePrescription AND b_after.DateMesure = (SELECT MIN(DateMesure) FROM Biometrie WHERE ID_patient = c.ID_patient AND DateMesure > pr.DatePrescription) WHERE d.Libelle ILIKE '%hypertension%' AND b_before.TensionSystolique > 140 GROUP BY m.ID_medicament, m.Nom HAVING COUNT(DISTINCT c.ID_probleme) >= 5 ORDER BY avg_systolic_reduction"
+        )
+
+        vn.train(
+            question="Which treatment approach has the best outcomes for diabetes?",
+            sql="WITH diabetic_patients AS (SELECT DISTINCT c.ID_patient FROM Consult_prob c JOIN Diagnostics d ON c.ID_probleme = d.ID_probleme WHERE d.Libelle ILIKE '%diabete%' OR d.Libelle ILIKE '%diabetes%') SELECT m.Nom as medication, COUNT(DISTINCT pr.ID_probleme) as prescriptions, COUNT(DISTINCT c_followup.ID_probleme) as followups, ROUND((1 - (COUNT(DISTINCT c_followup.ID_probleme)::DECIMAL / COUNT(DISTINCT pr.ID_probleme))), 2) as improvement_rate FROM diabetic_patients dp JOIN Consult_prob c ON dp.ID_patient = c.ID_patient JOIN Prescriptions pr ON c.ID_probleme = pr.ID_probleme JOIN Medicaments m ON pr.ID_medicament = m.ID_medicament LEFT JOIN Consult_prob c_followup ON dp.ID_patient = c_followup.ID_patient AND c_followup.DateConsultation BETWEEN pr.DatePrescription + INTERVAL '7 days' AND pr.DatePrescription + INTERVAL '90 days' AND c_followup.ID_probleme != c.ID_probleme JOIN Diagnostics d_followup ON c_followup.ID_probleme = d_followup.ID_probleme AND (d_followup.Libelle ILIKE '%diabete%' OR d_followup.Libelle ILIKE '%diabetes%') GROUP BY m.ID_medicament, m.Nom HAVING COUNT(DISTINCT pr.ID_probleme) >= 5 ORDER BY improvement_rate DESC"
+        )
+
+        # Patient visit patterns
+        vn.train(
+            question="What day of the week has the most patient visits?",
+            sql="SELECT EXTRACT(DOW FROM DateConsultation) as day_of_week, TO_CHAR(DateConsultation, 'Day') as day_name, COUNT(*) as visit_count FROM Consult_prob GROUP BY EXTRACT(DOW FROM DateConsultation), TO_CHAR(DateConsultation, 'Day') ORDER BY visit_count DESC"
+        )
+
+        vn.train(
+            question="What time of day do we see the most patients?",
+            sql="SELECT EXTRACT(HOUR FROM DateConsultation) as hour_of_day, COUNT(*) as visit_count FROM Consult_prob GROUP BY EXTRACT(HOUR FROM DateConsultation) ORDER BY hour_of_day"
+        )
+
+        # Comorbidity analysis
+        vn.train(
+            question="What conditions commonly occur together?",
+            sql="WITH patient_conditions AS (SELECT c.ID_patient, d.Libelle FROM Consult_prob c JOIN Diagnostics d ON c.ID_probleme = d.ID_probleme) SELECT pc1.Libelle as condition1, pc2.Libelle as condition2, COUNT(*) as co_occurrence FROM patient_conditions pc1 JOIN patient_conditions pc2 ON pc1.ID_patient = pc2.ID_patient AND pc1.Libelle < pc2.Libelle GROUP BY pc1.Libelle, pc2.Libelle HAVING COUNT(*) > 3 ORDER BY co_occurrence DESC LIMIT 20"
+        )
+
+        vn.train(
+            question="Which symptoms frequently appear together?",
+            sql="WITH consultation_symptoms AS (SELECT c.ID_probleme, s.Libelle FROM Consult_prob c JOIN Symptomes s ON c.ID_probleme = s.ID_probleme) SELECT cs1.Libelle as symptom1, cs2.Libelle as symptom2, COUNT(*) as co_occurrence FROM consultation_symptoms cs1 JOIN consultation_symptoms cs2 ON cs1.ID_probleme = cs2.ID_probleme AND cs1.Libelle < cs2.Libelle GROUP BY cs1.Libelle, cs2.Libelle HAVING COUNT(*) > 2 ORDER BY co_occurrence DESC LIMIT 15"
+        )
+
+        # Medication analysis
+        vn.train(
+            question="What is the average number of medications prescribed per consultation?",
+            sql="SELECT AVG(med_count) as avg_medications_per_consultation FROM (SELECT c.ID_probleme, COUNT(DISTINCT pr.ID_medicament) as med_count FROM Consult_prob c LEFT JOIN Prescriptions pr ON c.ID_probleme = pr.ID_probleme GROUP BY c.ID_probleme) as prescription_counts"
+        )
+
+        vn.train(
+            question="Which medications are commonly prescribed together?",
+            sql="WITH consultation_meds AS (SELECT pr.ID_probleme, m.Nom FROM Prescriptions pr JOIN Medicaments m ON pr.ID_medicament = m.ID_medicament) SELECT cm1.Nom as med1, cm2.Nom as med2, COUNT(*) as co_prescribed FROM consultation_meds cm1 JOIN consultation_meds cm2 ON cm1.ID_probleme = cm2.ID_probleme AND cm1.Nom < cm2.Nom GROUP BY cm1.Nom, cm2.Nom HAVING COUNT(*) > 2 ORDER BY co_prescribed DESC LIMIT 15"
+        )
+
+        # Patient follow-up analysis
+        vn.train(
+            question="What percentage of patients return for follow-up within 30 days?",
+            sql="SELECT COUNT(DISTINCT followup.ID_patient)::DECIMAL / COUNT(DISTINCT c.ID_patient) * 100 as followup_percentage FROM Consult_prob c LEFT JOIN LATERAL (SELECT ID_patient FROM Consult_prob WHERE ID_patient = c.ID_patient AND DateConsultation > c.DateConsultation AND DateConsultation <= c.DateConsultation + INTERVAL '30 days' LIMIT 1) followup ON TRUE"
+        )
+
+        vn.train(
+            question="Which diagnoses require the most follow-up visits?",
+            sql="WITH initial_visits AS (SELECT c.ID_patient, c.ID_probleme, c.DateConsultation, d.Libelle as diagnosis FROM Consult_prob c JOIN Diagnostics d ON c.ID_probleme = d.ID_probleme), followups AS (SELECT iv.ID_patient, iv.diagnosis, COUNT(*) as followup_count FROM initial_visits iv JOIN Consult_prob c ON iv.ID_patient = c.ID_patient AND c.DateConsultation > iv.DateConsultation AND c.DateConsultation <= iv.DateConsultation + INTERVAL '90 days' GROUP BY iv.ID_patient, iv.diagnosis) SELECT diagnosis, AVG(followup_count) as avg_followups, COUNT(*) as patient_count FROM followups GROUP BY diagnosis HAVING COUNT(*) >= 5 ORDER BY avg_followups DESC"
+        )
+
+        # Specialized care queries
+        vn.train(
+            question="What specialties are most in demand based on consultation volume?",
+            sql="SELECT m.Specialite, COUNT(*) as consultation_count FROM Consult_prob c JOIN Medecins m ON c.ID_medecin = m.ID_medecin GROUP BY m.Specialite ORDER BY consultation_count DESC"
+        )
+
+        vn.train(
+            question="Which patients require interdisciplinary care?",
+            sql="SELECT p.ID_patient, p.Nom, p.Prenom, COUNT(DISTINCT m.Specialite) as specialty_count, STRING_AGG(DISTINCT m.Specialite, ', ') as specialties FROM Patients p JOIN Consult_prob c ON p.ID_patient = c.ID_patient JOIN Medecins m ON c.ID_medecin = m.ID_medecin GROUP BY p.ID_patient, p.Nom, p.Prenom HAVING COUNT(DISTINCT m.Specialite) > 1 ORDER BY specialty_count DESC"
+        )
+
+        # Additional advanced analytical queries (batch 2)
+
+        # Consultation patterns and patient activity
+        vn.train(
+            question="What is the average time between consultations for each patient?",
+            sql="SELECT p.Nom, p.Prenom, ROUND(AVG(EXTRACT(EPOCH FROM (c.DateConsultation - LAG(c.DateConsultation) OVER (PARTITION BY c.ID_patient ORDER BY c.DateConsultation))) / 86400), 2) AS avg_days_between FROM Consult_prob c JOIN Patients p ON c.ID_patient = p.ID_patient GROUP BY p.ID_patient, p.Nom, p.Prenom HAVING COUNT(c.ID_probleme) > 1 ORDER BY avg_days_between"
+        )
+
+        vn.train(
+            question="Which patients had the most consultations in the last year?",
+            sql="SELECT p.Nom, p.Prenom, COUNT(*) as consultation_count FROM Consult_prob c JOIN Patients p ON c.ID_patient = p.ID_patient WHERE c.DateConsultation >= CURRENT_DATE - INTERVAL '1 year' GROUP BY p.ID_patient, p.Nom, p.Prenom ORDER BY consultation_count DESC LIMIT 10"
+        )
+
+        vn.train(
+            question="Show monthly consultation trends for the past year",
+            sql="SELECT DATE_TRUNC('month', DateConsultation) as month, COUNT(*) as consultation_count FROM Consult_prob WHERE DateConsultation >= CURRENT_DATE - INTERVAL '1 year' GROUP BY month ORDER BY month"
+        )
+
+        vn.train(
+            question="How many consultations did each age group have in the past year?",
+            sql="SELECT CASE WHEN EXTRACT(YEAR FROM AGE(CURRENT_DATE, p.DateNaissance)) < 18 THEN 'Under 18' WHEN EXTRACT(YEAR FROM AGE(CURRENT_DATE, p.DateNaissance)) BETWEEN 18 AND 30 THEN '18-30' WHEN EXTRACT(YEAR FROM AGE(CURRENT_DATE, p.DateNaissance)) BETWEEN 31 AND 50 THEN '31-50' WHEN EXTRACT(YEAR FROM AGE(CURRENT_DATE, p.DateNaissance)) BETWEEN 51 AND 70 THEN '51-70' ELSE 'Over 70' END as age_group, COUNT(*) as consultation_count FROM Consult_prob c JOIN Patients p ON c.ID_patient = p.ID_patient WHERE p.DateNaissance IS NOT NULL AND c.DateConsultation >= CURRENT_DATE - INTERVAL '1 year' GROUP BY age_group ORDER BY consultation_count DESC"
+        )
+
+        # Diagnosis-focused analytics
+        vn.train(
+            question="What are the most common diagnoses among senior patients?",
+            sql="SELECT d.Libelle, COUNT(*) as frequency FROM Patients p JOIN Consult_prob c ON p.ID_patient = c.ID_patient JOIN Diagnostics d ON c.ID_probleme = d.ID_probleme WHERE EXTRACT(YEAR FROM AGE(CURRENT_DATE, p.DateNaissance)) > 60 GROUP BY d.Libelle ORDER BY frequency DESC LIMIT 10"
+        )
+
+        # Prescription and medication trends
+        vn.train(
+            question="Which medications were prescribed most in the last month?",
+            sql="SELECT m.Nom, COUNT(*) as prescription_count FROM Medicaments m JOIN Prescriptions pr ON m.ID_medicament = pr.ID_medicament WHERE pr.DatePrescription >= CURRENT_DATE - INTERVAL '1 month' GROUP BY m.ID_medicament, m.Nom ORDER BY prescription_count DESC LIMIT 10"
+        )
+
+        vn.train(
+            question="What is the average number of prescriptions per patient?",
+            sql="SELECT AVG(prescription_count) as avg_prescriptions_per_patient FROM (SELECT p.ID_patient, COUNT(pr.ID_prescription) as prescription_count FROM Patients p LEFT JOIN Consult_prob c ON p.ID_patient = c.ID_patient LEFT JOIN Prescriptions pr ON c.ID_probleme = pr.ID_probleme GROUP BY p.ID_patient) sub"
+        )
+
+        vn.train(
+            question="Which doctors prescribe the most medications?",
+            sql="SELECT m.Nom, m.Prenom, COUNT(*) as prescription_count FROM Medecins m JOIN Consult_prob c ON m.ID_medecin = c.ID_medecin JOIN Prescriptions pr ON c.ID_probleme = pr.ID_probleme GROUP BY m.ID_medecin, m.Nom, m.Prenom ORDER BY prescription_count DESC LIMIT 10"
+        )
+
+        # Vital signs monitoring
+        vn.train(
+            question="Which patients have low oxygen saturation levels?",
+            sql="SELECT p.Nom, p.Prenom, b.SpO2, b.DateMesure FROM (SELECT DISTINCT ON (ID_patient) ID_patient, SpO2, DateMesure FROM Biometrie ORDER BY ID_patient, DateMesure DESC) b JOIN Patients p ON p.ID_patient = b.ID_patient WHERE b.SpO2 < 95 ORDER BY b.SpO2"
+        )
+
+        vn.train(
+            question="Which patients consistently have high blood pressure?",
+            sql="SELECT p.Nom, p.Prenom, AVG(b.TensionSystolique) as avg_systolic, AVG(b.TensionDiastolique) as avg_diastolic FROM Patients p JOIN Biometrie b ON p.ID_patient = b.ID_patient WHERE b.DateMesure >= CURRENT_DATE - INTERVAL '6 months' GROUP BY p.ID_patient, p.Nom, p.Prenom HAVING AVG(b.TensionSystolique) > 140 OR AVG(b.TensionDiastolique) > 90 ORDER BY avg_systolic DESC"
+        )
+
+        vn.train(
+            question="What is the average blood pressure for each age group?",
+            sql="SELECT CASE WHEN EXTRACT(YEAR FROM AGE(CURRENT_DATE, p.DateNaissance)) < 18 THEN 'Under 18' WHEN EXTRACT(YEAR FROM AGE(CURRENT_DATE, p.DateNaissance)) BETWEEN 18 AND 30 THEN '18-30' WHEN EXTRACT(YEAR FROM AGE(CURRENT_DATE, p.DateNaissance)) BETWEEN 31 AND 50 THEN '31-50' WHEN EXTRACT(YEAR FROM AGE(CURRENT_DATE, p.DateNaissance)) BETWEEN 51 AND 70 THEN '51-70' ELSE 'Over 70' END as age_group, AVG(b.TensionSystolique) as avg_systolic, AVG(b.TensionDiastolique) as avg_diastolic FROM Patients p JOIN Biometrie b ON p.ID_patient = b.ID_patient WHERE p.DateNaissance IS NOT NULL GROUP BY age_group ORDER BY age_group"
+        )
+
+        # Procedure and symptom analytics
+        vn.train(
+            question="What is the average number of procedures per consultation?",
+            sql="SELECT AVG(proc_count) as avg_procedures_per_consultation FROM (SELECT c.ID_probleme, COUNT(ps.ID_procedure) as proc_count FROM Consult_prob c LEFT JOIN Procedures_soins ps ON c.ID_probleme = ps.ID_probleme GROUP BY c.ID_probleme) sub"
+        )
+
+        vn.train(
+            question="What is the average number of symptoms recorded per consultation?",
+            sql="SELECT AVG(symptom_count) as avg_symptoms_per_consultation FROM (SELECT c.ID_probleme, COUNT(s.ID_symptome) as symptom_count FROM Consult_prob c LEFT JOIN Symptomes s ON c.ID_probleme = s.ID_probleme GROUP BY c.ID_probleme) sub"
+        )
+
+        vn.train(
+            question="Which diagnoses require the widest variety of medications?",
+            sql="SELECT d.Libelle as diagnosis, COUNT(DISTINCT m.Nom) as unique_medications FROM Diagnostics d JOIN Consult_prob c ON d.ID_probleme = c.ID_probleme JOIN Prescriptions pr ON c.ID_probleme = pr.ID_probleme JOIN Medicaments m ON pr.ID_medicament = m.ID_medicament GROUP BY d.Libelle ORDER BY unique_medications DESC LIMIT 20"
+        )
+
+        # Examination statistics
+        vn.train(
+            question="How many examinations of each type were performed in the last year?",
+            sql="SELECT TypeExamen, COUNT(*) as exam_count FROM Examens_comp WHERE DateExamen >= CURRENT_DATE - INTERVAL '1 year' GROUP BY TypeExamen ORDER BY exam_count DESC"
+        )
+
         print("Advanced question-SQL training pairs completed successfully.")
         print("Question-SQL training pairs completed successfully.")
         print("Training completed successfully.")
