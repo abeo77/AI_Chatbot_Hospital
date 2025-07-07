@@ -629,6 +629,8 @@ class MyVanna(ChromaDB_VectorStore, Ollama):
             # Add DDL and documentation context
             system_prompt_content = self.add_ddl_to_prompt(system_prompt_content, ddl_list, max_tokens=self.max_tokens)
             system_prompt_content = self.add_documentation_to_prompt(system_prompt_content, accumulated_doc_list, max_tokens=self.max_tokens)
+            # Add question-SQL pairs to the system prompt
+            system_prompt_content = self.add_sql_to_prompt(system_prompt_content, question_sql_list, max_tokens=self.max_tokens)
 
             # Build message log
             message_log = [self.system_message(system_prompt_content)]
@@ -639,12 +641,8 @@ class MyVanna(ChromaDB_VectorStore, Ollama):
                     if isinstance(entry, dict) and 'role' in entry and 'content' in entry:
                         message_log.append(entry)
 
-            # Add question-SQL examples
-            if question_sql_list:
-                for example in question_sql_list:
-                    if example and "question" in example and "sql" in example:
-                        message_log.append(self.user_message(example["question"]))
-                        message_log.append(self.assistant_message(example["sql"]))
+            # Question-SQL pairs are included in the system prompt above via add_sql_to_prompt,
+            # so we don't add them as separate messages in the chat history
 
             # Add final instruction
             user_content = f"Generate the final SQL query to answer: {question}\n\nIMPORTANT: Respond with ONLY the SQL query - no explanations."
@@ -766,6 +764,9 @@ class MyVanna(ChromaDB_VectorStore, Ollama):
         current_doc_list = list(doc_list) if doc_list is not None else []
         system_prompt_content = self.add_documentation_to_prompt(system_prompt_content, current_doc_list, max_tokens=self.max_tokens)
 
+        # Add question-SQL pairs to the system prompt
+        system_prompt_content = self.add_sql_to_prompt(system_prompt_content, question_sql_list, max_tokens=self.max_tokens)
+
         # Add response guidelines that allow LLM to choose next step
         if len(intermediate_queries) == 1:
             guidelines = (
@@ -802,12 +803,8 @@ class MyVanna(ChromaDB_VectorStore, Ollama):
                 if isinstance(entry, dict) and 'role' in entry and 'content' in entry:
                     message_log.append(entry)
 
-        # Add question-SQL examples like get_sql_prompt
-        if question_sql_list:
-            for example in question_sql_list:
-                if example and "question" in example and "sql" in example:
-                    message_log.append(self.user_message(example["question"]))
-                    message_log.append(self.assistant_message(example["sql"]))
+        # Question-SQL pairs are included in the system prompt above via add_sql_to_prompt,
+        # so we don't add them as separate messages in the chat history
 
         # Add the user question with choice instruction (avoid duplicate if already in chat history)
         user_content = f"Based on the intermediate results, choose your next step:\n1. If you need more information, generate another intermediate SQL query (include 'intermediate_sql' in your response)\n2. If you have sufficient information, generate ONLY the final SQL query to answer this question: {question}\n\nIMPORTANT: If generating final SQL, respond with ONLY the SQL query - no explanations, no additional text."
@@ -815,10 +812,11 @@ class MyVanna(ChromaDB_VectorStore, Ollama):
 
         return message_log
 
-    def get_sql_prompt(self, initial_prompt_text: str, question: str, question_sql_list: list,
-                      ddl_list: list, doc_list: list, chat_history: list = None, **kwargs):
+    def get_sql_prompt(self, initial_prompt_text: str = None, initial_prompt: str = None, question: str = None, question_sql_list: list = None,
+                      ddl_list: list = None, doc_list: list = None, chat_history: list = None, **kwargs):
         """Generate SQL prompt with context"""
-        system_prompt_content = initial_prompt_text
+        # Handle both parameter names for compatibility with base class
+        system_prompt_content = initial_prompt_text or initial_prompt
         if system_prompt_content is None: 
              system_prompt_content = (
                 f"You are a versatile AI assistant. Your primary goal is to generate {self.dialect} SQL queries based on user questions and the provided context (table DDLs, documentation, and question-SQL pairs). "
