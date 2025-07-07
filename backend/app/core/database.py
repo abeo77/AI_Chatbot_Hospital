@@ -295,7 +295,7 @@ def setup_vanna():
 
         vn.train(
             question="Show patients with diabetes diagnosis",
-            sql="SELECT DISTINCT p.Nom, p.Prenom, d.Libelle, c.DateConsultation FROM Patients p JOIN Consult_prob c ON p.ID_patient = c.ID_patient JOIN Diagnostics d ON c.ID_probleme = d.ID_probleme WHERE d.Libelle ILIKE '%diabete%' OR d.Libelle ILIKE '%diabetes%' ORDER BY c.DateConsultation DESC"
+            sql="SELECT DISTINCT p.Nom, p.Prenom, d.Libelle, c.DateConsultation FROM Patients p JOIN Consult_prob c ON p.ID_patient = c.ID_patient JOIN Diagnostics d ON c.ID_probleme = d.ID_probleme WHERE d.Libelle ILIKE (use intermediate sql to explore the data have in the databases) OR d.Libelle ILIKE (use intermediate sql to explore the data have in the databases) ORDER BY c.DateConsultation DESC"
         )
 
         # Biometric data queries
@@ -333,7 +333,7 @@ def setup_vanna():
         # Medical history queries
         vn.train(
             question="Show patients with specific medical antecedents",
-            sql="SELECT p.Nom, p.Prenom, a.Libelle, a.Details FROM Patients p JOIN Antecedents a ON p.ID_patient = a.ID_patient WHERE a.Libelle ILIKE '%hypertension%' OR a.Libelle ILIKE '%diabetes%' ORDER BY p.Nom"
+            sql="SELECT p.Nom, p.Prenom, a.Libelle, a.Details FROM Patients p JOIN Antecedents a ON p.ID_patient = a.ID_patient WHERE a.Libelle ILIKE (use intermediate sql to explore the data have in the databases) OR a.Libelle ILIKE (use intermediate sql to explore the data have in the databases) ORDER BY p.Nom"
         )
 
         vn.train(
@@ -381,7 +381,7 @@ def setup_vanna():
 
         vn.train(
             question="Find patients with multiple chronic conditions",
-            sql="SELECT p.Nom, p.Prenom, COUNT(DISTINCT a.Libelle) as condition_count, STRING_AGG(DISTINCT a.Libelle, ', ') as conditions FROM Patients p JOIN Antecedents a ON p.ID_patient = a.ID_patient WHERE a.Libelle ILIKE ANY(ARRAY['%hypertension%', '%diabetes%', '%asthma%', '%arthritis%', '%heart%']) GROUP BY p.ID_patient, p.Nom, p.Prenom HAVING COUNT(DISTINCT a.Libelle) > 1 ORDER BY condition_count DESC"
+            sql="SELECT p.Nom, p.Prenom, COUNT(DISTINCT a.Libelle) as condition_count, STRING_AGG(DISTINCT a.Libelle, ', ') as conditions FROM Patients p JOIN Antecedents a ON p.ID_patient = a.ID_patient WHERE a.Libelle ILIKE ANY(ARRAY(use intermediate sql to explore the data have in the databases)) GROUP BY p.ID_patient, p.Nom, p.Prenom HAVING COUNT(DISTINCT a.Libelle) > 1 ORDER BY condition_count DESC"
         )
 
         vn.train(
@@ -418,12 +418,12 @@ def setup_vanna():
         # Emergency and urgent care queries
         vn.train(
             question="Identify urgent cases based on symptoms",
-            sql="SELECT p.Nom, p.Prenom, c.DateConsultation, s.Libelle as symptom, c.LibelleProbleme FROM Patients p JOIN Consult_prob c ON p.ID_patient = c.ID_patient JOIN Symptomes s ON c.ID_probleme = s.ID_probleme WHERE s.Libelle ILIKE ANY(ARRAY['%chest pain%', '%difficulty breathing%', '%severe pain%', '%fever%', '%bleeding%']) ORDER BY c.DateConsultation DESC"
+            sql="SELECT p.Nom, p.Prenom, c.DateConsultation, s.Libelle as symptom, c.LibelleProbleme FROM Patients p JOIN Consult_prob c ON p.ID_patient = c.ID_patient JOIN Symptomes s ON c.ID_probleme = s.ID_probleme WHERE s.Libelle ILIKE ANY(ARRAY[(use intermediate sql to explore the data have in the databases)]) ORDER BY c.DateConsultation DESC"
         )
 
         vn.train(
             question="Show patients requiring immediate follow-up",
-            sql="SELECT p.Nom, p.Prenom, c.DateConsultation, d.Libelle as diagnosis, o.Observation FROM Patients p JOIN Consult_prob c ON p.ID_patient = c.ID_patient JOIN Diagnostics d ON c.ID_probleme = d.ID_probleme LEFT JOIN Observations o ON c.ID_probleme = o.ID_probleme WHERE d.Libelle ILIKE ANY(ARRAY['%acute%', '%severe%', '%critical%', '%emergency%']) OR o.Observation ILIKE '%follow-up%' ORDER BY c.DateConsultation DESC"
+            sql="SELECT p.Nom, p.Prenom, c.DateConsultation, d.Libelle as diagnosis, o.Observation FROM Patients p JOIN Consult_prob c ON p.ID_patient = c.ID_patient JOIN Diagnostics d ON c.ID_probleme = d.ID_probleme LEFT JOIN Observations o ON c.ID_probleme = o.ID_probleme WHERE d.Libelle ILIKE ANY(ARRAY[(use intermediate sql to explore the data have in the databases)]) OR o.Observation ILIKE (use intermediate sql to explore the data have in the databases) ORDER BY c.DateConsultation DESC"
         )
 
         # Resource utilization queries
@@ -474,7 +474,7 @@ def setup_vanna():
 
         vn.train(
             question="Which treatment approach has the best outcomes for diabetes?",
-            sql="WITH diabetic_patients AS (SELECT DISTINCT c.ID_patient FROM Consult_prob c JOIN Diagnostics d ON c.ID_probleme = d.ID_probleme WHERE d.Libelle ILIKE '%diabete%' OR d.Libelle ILIKE '%diabetes%') SELECT m.Nom as medication, COUNT(DISTINCT pr.ID_probleme) as prescriptions, COUNT(DISTINCT c_followup.ID_probleme) as followups, ROUND((1 - (COUNT(DISTINCT c_followup.ID_probleme)::DECIMAL / COUNT(DISTINCT pr.ID_probleme))), 2) as improvement_rate FROM diabetic_patients dp JOIN Consult_prob c ON dp.ID_patient = c.ID_patient JOIN Prescriptions pr ON c.ID_probleme = pr.ID_probleme JOIN Medicaments m ON pr.ID_medicament = m.ID_medicament LEFT JOIN Consult_prob c_followup ON dp.ID_patient = c_followup.ID_patient AND c_followup.DateConsultation BETWEEN pr.DatePrescription + INTERVAL '7 days' AND pr.DatePrescription + INTERVAL '90 days' AND c_followup.ID_probleme != c.ID_probleme JOIN Diagnostics d_followup ON c_followup.ID_probleme = d_followup.ID_probleme AND (d_followup.Libelle ILIKE '%diabete%' OR d_followup.Libelle ILIKE '%diabetes%') GROUP BY m.ID_medicament, m.Nom HAVING COUNT(DISTINCT pr.ID_probleme) >= 5 ORDER BY improvement_rate DESC"
+            sql="WITH diabetic_patients AS (SELECT DISTINCT c.ID_patient FROM Consult_prob c JOIN Diagnostics d ON c.ID_probleme = d.ID_probleme WHERE d.Libelle ILIKE (use intermediate sql to explore the data have in the databases) OR d.Libelle ILIKE (use intermediate sql to explore the data have in the databases)) SELECT m.Nom as medication, COUNT(DISTINCT pr.ID_probleme) as prescriptions, COUNT(DISTINCT c_followup.ID_probleme) as followups, ROUND((1 - (COUNT(DISTINCT c_followup.ID_probleme)::DECIMAL / COUNT(DISTINCT pr.ID_probleme))), 2) as improvement_rate FROM diabetic_patients dp JOIN Consult_prob c ON dp.ID_patient = c.ID_patient JOIN Prescriptions pr ON c.ID_probleme = pr.ID_probleme JOIN Medicaments m ON pr.ID_medicament = m.ID_medicament LEFT JOIN Consult_prob c_followup ON dp.ID_patient = c_followup.ID_patient AND c_followup.DateConsultation BETWEEN pr.DatePrescription + INTERVAL '7 days' AND pr.DatePrescription + INTERVAL '90 days' AND c_followup.ID_probleme != c.ID_probleme JOIN Diagnostics d_followup ON c_followup.ID_probleme = d_followup.ID_probleme AND (d_followup.Libelle ILIKE (use intermediate sql to explore the data have in the databases) OR d_followup.Libelle ILIKE (use intermediate sql to explore the data have in the databases)) GROUP BY m.ID_medicament, m.Nom HAVING COUNT(DISTINCT pr.ID_probleme) >= 5 ORDER BY improvement_rate DESC"
         )
 
         # Patient visit patterns
