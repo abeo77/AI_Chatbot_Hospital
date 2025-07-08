@@ -44,8 +44,8 @@ class Config:
     DB_PORT = HOSPITAL_DB_PORT
     
     # Ollama configuration
-    OLLAMA_MODEL = os.environ.get('OLLAMA_MODEL', 'qwen3:4b')
-    OLLAMA_HOST = os.environ.get('OLLAMA_HOST', 'localhost')
+    OLLAMA_MODEL = os.environ.get('OLLAMA_MODEL', 'sam860/qwen3:4b-Q4_K_XL')
+    OLLAMA_HOST = os.environ.get('OLLAMA_HOST', '127.0.0.1')
 
     # Ollama port configuration with validation
     try:
@@ -123,8 +123,9 @@ class Config:
             'model': self.OLLAMA_MODEL,
             'dialect': 'PostgreSQL',
             'language': 'English',
-            'host': self.OLLAMA_URL,  # Use full URL with port
-            'ollama_host': self.OLLAMA_URL,  # Vanna Ollama integration expects this key
+            'host': self.OLLAMA_HOST,  # Just the host without protocol
+            'port': self.OLLAMA_PORT,  # Separate port
+            'ollama_host': self.OLLAMA_HOST,  # Vanna Ollama integration expects this key
             'max_tokens': 14000,
             'path': chromadb_path  # Absolute path for ChromaDB storage
         }
