@@ -46,6 +46,17 @@ class Config:
     # Ollama configuration
     OLLAMA_MODEL = os.environ.get('OLLAMA_MODEL', 'qwen3:4b')
     OLLAMA_HOST = os.environ.get('OLLAMA_HOST', 'localhost')
+
+    # Ollama port configuration with validation
+    try:
+        OLLAMA_PORT = int(os.environ.get('OLLAMA_PORT', 11434))
+        if not (1 <= OLLAMA_PORT <= 65535):
+            raise ValueError(f"Invalid Ollama port number: {OLLAMA_PORT}")
+    except ValueError as e:
+        raise ValueError(f"Invalid OLLAMA_PORT value: {e}")
+
+    # Construct full Ollama URL
+    OLLAMA_URL = f"http://{OLLAMA_HOST}:{OLLAMA_PORT}"
     
     # Cache configuration
     CACHE_MAX_SIZE = 150
@@ -112,7 +123,18 @@ class Config:
             'model': self.OLLAMA_MODEL,
             'dialect': 'PostgreSQL',
             'language': 'English',
-            'host': self.OLLAMA_HOST,
+            'host': self.OLLAMA_URL,  # Use full URL with port
+            'ollama_host': self.OLLAMA_URL,  # Vanna Ollama integration expects this key
             'max_tokens': 14000,
             'path': chromadb_path  # Absolute path for ChromaDB storage
+        }
+
+    @property
+    def ollama_config(self):
+        """Ollama configuration for direct client usage"""
+        return {
+            'model': self.OLLAMA_MODEL,
+            'host': self.OLLAMA_HOST,
+            'port': self.OLLAMA_PORT,
+            'url': self.OLLAMA_URL
         }

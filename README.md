@@ -135,6 +135,7 @@ DB_PORT=5432
 # Ollama Configuration
 OLLAMA_MODEL=qwen3:4b
 OLLAMA_HOST=localhost
+OLLAMA_PORT=11434
 
 # Cache Configuration (Optional - defaults are provided in config.py)
 # CACHE_MAX_SIZE=150
