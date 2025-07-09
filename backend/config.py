@@ -56,7 +56,10 @@ class Config:
         raise ValueError(f"Invalid OLLAMA_PORT value: {e}")
 
     # Construct full Ollama URL
-    OLLAMA_URL = f"http://{OLLAMA_HOST}:{OLLAMA_PORT}"
+    # Use HTTPS for ngrok tunnels on port 443, HTTP for local/other setups
+    protocol = "https" if OLLAMA_PORT == 443 or "ngrok" in OLLAMA_HOST else "http"
+    OLLAMA_URL = f"{protocol}://{OLLAMA_HOST}:{OLLAMA_PORT}"
+    print(f"Connecting to Ollama at {OLLAMA_URL}")
     
     # Cache configuration
     CACHE_MAX_SIZE = 150

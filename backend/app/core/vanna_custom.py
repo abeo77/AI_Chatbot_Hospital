@@ -17,7 +17,35 @@ class MyVanna(ChromaDB_VectorStore, Ollama):
     
     def __init__(self, config=None):
         ChromaDB_VectorStore.__init__(self, config=config)
-        Ollama.__init__(self, config=config)
+
+        # Initialize Ollama with proper client configuration
+        self.config = config
+        self.model = config.get('model') if config else None
+
+        # Initialize the Ollama client with proper HTTPS support
+        self._initialize_ollama_client()
+
+        # Call parent Ollama init but skip client initialization
+        # since we've already done it with proper configuration
+        try:
+            # Temporarily disable model pulling during init
+            original_pull = getattr(self, '_MyVanna__pull_model_if_ne', None)
+            if hasattr(self, '_MyVanna__pull_model_if_ne'):
+                delattr(self, '_MyVanna__pull_model_if_ne')
+
+            # Initialize Ollama base class
+            from vanna.base import VannaBase
+            VannaBase.__init__(self, config=config)
+
+            # Restore model pulling method if it existed
+            if original_pull:
+                setattr(self, '_MyVanna__pull_model_if_ne', original_pull)
+
+        except Exception as e:
+            print(f"Warning during Ollama initialization: {e}")
+            # Fallback to basic initialization
+            from vanna.base import VannaBase
+            VannaBase.__init__(self, config=config)
         
         # Ensure base VannaBase attributes are initialized
         if not hasattr(self, 'language'): 
@@ -34,6 +62,37 @@ class MyVanna(ChromaDB_VectorStore, Ollama):
         # Initialize chat history
         self.chat_history = []
         self.client = None
+
+    def _initialize_ollama_client(self):
+        """Initialize Ollama client with proper HTTPS configuration"""
+        from ollama import Client
+
+        if not self.config:
+            self.client = Client()
+            return
+
+        client_config = {}
+        host = self.config.get('host')
+        port = self.config.get('port', 11434)
+
+        if host:
+            # Check if host already includes protocol
+            if host.startswith(('http://', 'https://')):
+                client_config['host'] = host
+            else:
+                # For ngrok tunnels, use HTTPS if port is 443
+                protocol = 'https' if port == 443 or 'ngrok' in host else 'http'
+                client_config['host'] = f"{protocol}://{host}:{port}"
+
+        try:
+            self.client = Client(**client_config)
+            self.ollama_client = self.client  # For Vanna compatibility
+            print(f"✅ Ollama client initialized with host: {client_config.get('host', 'default')}")
+        except Exception as e:
+            print(f"❌ Failed to initialize Ollama client: {e}")
+            # Fallback to default client
+            self.client = Client()
+            self.ollama_client = self.client
 
     def log(self, message: str, title: str = None):
         """Consolidate logging to standard logger"""
@@ -113,9 +172,20 @@ class MyVanna(ChromaDB_VectorStore, Ollama):
             from ollama import Client
             client_config = {}
             if self.config and 'host' in self.config:
-                 client_config['host'] = self.config['host']
+                # For ngrok or external hosts, construct the full URL
+                host = self.config['host']
+                port = self.config.get('port', 11434)
+
+                # Check if host already includes protocol
+                if host.startswith(('http://', 'https://')):
+                    client_config['host'] = host
+                else:
+                    # For ngrok tunnels, use HTTP unless port is 443 (HTTPS)
+                    protocol = 'https' if port == 443 else 'http'
+                    client_config['host'] = f"{protocol}://{host}:{port}"
             try:
                 self.client = Client(**client_config)
+                print(f"✅ Ollama client initialized with host: {client_config.get('host', 'default')}")
             except Exception as e:
                 raise ConnectionError(f"Ollama client not initialized and failed to auto-initialize: {e}")
 
