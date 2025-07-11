@@ -80,7 +80,7 @@ CREATE TABLE chat_history (
 
     -- Timestamps and references
     created_at TIMESTAMP DEFAULT now(),
-    topic_id INTEGER REFERENCES topic(id),
+    topic_id INTEGER REFERENCES topic(id)
 );
 
 -- Feedback table, linked to chat_history and user

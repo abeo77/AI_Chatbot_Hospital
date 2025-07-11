@@ -26,6 +26,7 @@ from app.api.sql_routes import router as sql_router
 from app.api.analysis_routes import router as analysis_router
 from app.api.dashboard_routes import router as dashboard_router
 from app.api.search_routes import router as search_router
+from app.api.chat_routes import router as chat_router
 from app.auth.routes import router as auth_router
 from app.middleware import APIVersionMiddleware
 
@@ -146,6 +147,7 @@ app = FastAPI(
 
     - **Health**: `/api/v1/health`
     - **Authentication**: `/api/v1/auth/` (login, logout, me)
+    - **Chat Sessions**: `/api/v1/chat/` (create, list, update, delete sessions and messages)
     - **SQL Generation**: `/api/v1/sql/` (generate_sql, run_sql)
     - **Analysis**: `/api/v1/analysis/` (summaries, charts)
     - **Dashboard**: `/api/v1/dashboard/` (statistics, metrics)
@@ -207,6 +209,7 @@ app.include_router(sql_router, prefix="/api/v1/sql", tags=["sql"])
 app.include_router(analysis_router, prefix="/api/v1/analysis", tags=["analysis"])
 app.include_router(dashboard_router, prefix="/api/v1", tags=["dashboard"])  # Dashboard routes already include /dashboard
 app.include_router(search_router, prefix="/api/v1", tags=["search"])  # Search routes already include /search
+app.include_router(chat_router, prefix="/api/v1/chat", tags=["chat"])  # Chat session management
 
 # Static files mounting disabled - using React frontend instead
 # app.mount("/", StaticFiles(directory="static", html=True), name="static")

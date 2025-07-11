@@ -3,10 +3,12 @@
 Hospital Data Sync Script
 
 This script syncs data from the hospital database to the app database:
-1. Creates departments from doctor specialties
-2. Creates roles and permissions
-3. Creates users from doctors and patients with format {lastname}{firstname[0]}{number}
+1. Creates departments from doctor specialties (Medecins.Specialite with deduplication)
+2. Creates hospital-specific roles (admin, head_of_department, medical_staff)
+3. Creates users from doctors with format {lastname}{firstname[0]}{number}
 4. Creates an admin user
+
+Note: medical_staff role is used for both doctors and nurses (combined role)
 
 Usage: python scripts/sync_hospital_data.py
 """
@@ -36,7 +38,7 @@ USE_SEPARATE_DATABASES = True
 
 if USE_SEPARATE_DATABASES:
     # Hospital database connection - UPDATE THESE WITH YOUR ACTUAL DATABASE DETAILS
-    HOSPITAL_DSN = "postgresql://postgres.ixajpflnkexezmsxyofd:123456@aws-0-ap-southeast-1.pooler.supabase.com:6543/postgres"
+    HOSPITAL_DSN = "postgresql://postgres.ixajpflnkexezmsxyofd:123456@aws-0-ap-southeast-1.pooler.supabase.com:5432/postgres"
 
     # App database connection - UPDATE THESE WITH YOUR ACTUAL DATABASE DETAILS
     APP_DSN = "postgresql://postgres.oizrmaqixykhjftegmtv:123456@aws-0-ap-southeast-1.pooler.supabase.com:6543/postgres"
@@ -75,15 +77,15 @@ class DatabaseSyncer:
         if hospital_dsn:
             self.hospital_dsn = hospital_dsn
         else:
-            # Default to config database
-            db_config = self.config.database_config
+            # Use hospital database config
+            db_config = self.config.hospital_database_config
             self.hospital_dsn = f"postgresql://{db_config['user']}:{db_config['password']}@{db_config['host']}:{db_config['port']}/{db_config['dbname']}"
 
         if app_dsn:
             self.app_dsn = app_dsn
         else:
-            # Default to config database
-            db_config = self.config.database_config
+            # Use app database config (not hospital database)
+            db_config = self.config.app_database_config
             self.app_dsn = f"postgresql://{db_config['user']}:{db_config['password']}@{db_config['host']}:{db_config['port']}/{db_config['dbname']}"
 
     def connect_to_databases(self):
@@ -137,16 +139,48 @@ class DatabaseSyncer:
         logger.info("All connection pools closed")
     
     def generate_username(self, last_name, first_name, existing_usernames):
-        """Generate unique username in format {lastname}{firstname[0]}{number}"""
+        """Generate unique username in format {main_lastname}{other_parts_initials}{firstname[0]}{number}"""
         # Clean and normalize names
-        last_name = re.sub(r'[^a-zA-Z]', '', last_name or '').lower()
         first_name = re.sub(r'[^a-zA-Z]', '', first_name or '').lower()
         
         if not last_name:
             last_name = 'user'
         
+        # Split last name into parts (handles French naming conventions)
+        last_name_parts = last_name.lower().split()
+        
+        # French particles and common prefixes that should be abbreviated
+        particles = {'de', 'du', 'des', 'van', 'von', 'da', 'di', 'della', 'del', 'la', 'le', 'les'}
+        
+        main_surname = ""
+        other_parts = []
+        
+        # Find the main surname (usually the longest single word that's not a particle)
+        for part in last_name_parts:
+            clean_part = re.sub(r'[^a-zA-Z]', '', part)
+            if clean_part:
+                if clean_part.lower() in particles:
+                    other_parts.append(clean_part[0])  # Take first char of particle
+                elif len(clean_part) > len(main_surname) and clean_part.lower() not in particles:
+                    # If we already had a main surname, move it to other parts
+                    if main_surname:
+                        other_parts.append(main_surname[0])
+                    main_surname = clean_part
+                else:
+                    other_parts.append(clean_part[0])  # Take first char of other parts
+        
+        # If no main surname found, use the last part
+        if not main_surname and last_name_parts:
+            main_surname = re.sub(r'[^a-zA-Z]', '', last_name_parts[-1])
+        
+        # If still no main surname, default
+        if not main_surname:
+            main_surname = 'user'
+        
+        # Build username components
         first_char = first_name[0] if first_name else 'x'
-        base_username = f"{last_name}{first_char}"
+        other_initials = ''.join(other_parts)
+        base_username = f"{main_surname}{other_initials}{first_char}"
         
         # Find unique username
         counter = 1
@@ -228,11 +262,11 @@ class DatabaseSyncer:
             app_conn.autocommit = False
 
             with app_conn.cursor() as cursor:
-                # Create roles: admin, head of department, doctor and nurse
+                # Create roles: admin, head of department, medical staff (doctor and nurse combined)
                 roles = [
-                    ('admin', 'System administrator'),
-                    ('head_of_department', 'Head of medical department'),
-                    ('doctor', 'Medical doctor and nursing staff')
+                    ('admin', 'System Administrator - Full access to all features'),
+                    ('head_of_department', 'Head of Department - Departmental oversight and management'),
+                    ('medical_staff', 'Doctor and Nurse - Medical staff with patient data access')
                 ]
 
                 for name, description in roles:
@@ -303,8 +337,8 @@ class DatabaseSyncer:
                     dept_result = cursor.fetchone()
                     department_id = dept_result[0] if dept_result else None
 
-                    # Get doctor role ID
-                    cursor.execute("SELECT id FROM role WHERE name = 'doctor'")
+                    # Get medical staff role ID (for both doctors and nurses)
+                    cursor.execute("SELECT id FROM role WHERE name = 'medical_staff'")
                     role_id = cursor.fetchone()[0]
 
                     # Create user
@@ -443,12 +477,12 @@ def main():
         print("SYNC COMPLETED SUCCESSFULLY!")
         print("="*50)
         print("\nRoles created:")
-        print("- admin: System administrator")
-        print("- head_of_department: Head of medical department")
-        print("- doctor: Medical doctor and nursing staff")
+        print("- admin: System Administrator - Full access to all features")
+        print("- head_of_department: Head of Department - Departmental oversight and management")
+        print("- medical_staff: Doctor and Nurse - Medical staff with patient data access")
         print("\nDefault passwords created:")
         print("- Admin user: username='admin', password='admin123'")
-        print("- Doctor users: password='doctor123'")
+        print("- Medical staff users: password='doctor123'")
         print("\nPlease change these default passwords in production!")
         print("="*50)
 

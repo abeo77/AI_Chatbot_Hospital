@@ -67,6 +67,15 @@ async def get_all_endpoints():
                 "POST /api/v1/auth/logout": "User logout",
                 "GET /api/v1/auth/me": "Get current user information"
             },
+            "chat": {
+                "POST /api/v1/chat/sessions": "Create new chat session",
+                "GET /api/v1/chat/sessions": "List user's chat sessions",
+                "GET /api/v1/chat/sessions/{id}": "Get specific chat session",
+                "GET /api/v1/chat/sessions/{id}/messages": "Get session messages",
+                "POST /api/v1/chat/sessions/{id}/messages": "Add message to session",
+                "PUT /api/v1/chat/sessions/{id}": "Update session metadata",
+                "DELETE /api/v1/chat/sessions/{id}": "Delete chat session"
+            },
             "sql": {
                 "GET /api/v1/sql/generate_sql": "Generate SQL from natural language",
                 "GET /api/v1/sql/run_sql": "Execute SQL query"
