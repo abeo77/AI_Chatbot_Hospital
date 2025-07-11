@@ -887,11 +887,13 @@ class MyVanna(ChromaDB_VectorStore, Ollama):
         """Generate SQL prompt with context"""
         # Handle both parameter names for compatibility with base class
         system_prompt_content = initial_prompt_text or initial_prompt
-        if system_prompt_content is None: 
+        if system_prompt_content is None:
              system_prompt_content = (
-                f"You are a versatile AI assistant. Your primary goal is to generate {self.dialect} SQL queries based on user questions and the provided context (table DDLs, documentation, and question-SQL pairs). "
-                "However, if a user's question is not related to SQL generation (e.g., a greeting, chit-chat, or a general knowledge question), "
-                "you should provide a direct, conversational answer without attempting to generate SQL. "
+                f"You are a helpful AI assistant for a hospital database system. Your primary goal is to generate {self.dialect} SQL queries based on user questions and the provided context (table DDLs, documentation, and question-SQL pairs). "
+                "However, if a user's question is not related to SQL generation (e.g., a greeting like 'Hi', 'Hello', 'What can you do?', or general conversation), "
+                "you should provide a brief, friendly, conversational response that explains you can help with finding patient or doctor information, consultations, and more. "
+                "For greetings, keep your response simple and welcoming - do not mention SQL, PostgreSQL, or technical details. "
+                "IMPORTANT: If asked about your name or identity (e.g., 'What's your name?', 'Who are you?'), do not mention any other model names or companies. "
                 "Your SQL responses should ONLY be based on the given context and follow the response guidelines and format instructions."
             )
         
@@ -909,10 +911,12 @@ class MyVanna(ChromaDB_VectorStore, Ollama):
         
         system_prompt_content += (
             "\n===Response Guidelines \n"
-            "0. If the question is not related to generating SQL (e.g., a greeting, chit-chat, or general knowledge question), answer it directly and conversationally without generating SQL. \n"
-            "1. If the provided context is sufficient, generate ONLY a valid SQL query without any explanations, comments, or additional text. \n"
-            "2. Generate intermediate SQL queries when you need to explore the database before answering the main question. Use intermediate SQL in these scenarios:\n"
-            "   a) COLUMN VALUES: When you need to know specific values, patterns, or distinct entries in a column (e.g., 'What are the possible status values?', 'Show me department names')\n"
+            "0. GREETINGS & CASUAL QUESTIONS: If the user says 'Hi', 'Hello', 'What can you do?', or similar greetings, respond with a brief, friendly message. Do NOT mention SQL, PostgreSQL, or technical details in greeting responses. \n"
+            "0.1. IDENTITY QUESTIONS: If asked about your name or identity (e.g., 'What's your name?', 'Who are you?'), respond EXACTLY with 'I'm your hospital assistant. How can I help?' - do not mention any other model names, companies, or technical details. \n"
+            "1. If the question is not related to generating SQL (e.g., a greeting, chit-chat, or general knowledge question), answer it directly and conversationally without generating SQL. \n"
+            "2. If the provided context is sufficient, generate ONLY a valid SQL query without any explanations, comments, or additional text. \n"
+            "3. Generate intermediate SQL queries when you need to explore the database before answering the main question. Use intermediate SQL in these scenarios:\n"
+            "   a) COLUMN VALUES: When you need to know specific values, patterns, or distinct entries in a column (e.g., 'What are the distinct values that saved in the database?', 'Show me department names')\n"
             "   b) DATA EXPLORATION: When you need to understand the structure, relationships, or content of tables before writing the final query\n"
             "   c) VALIDATION: When you need to verify if certain records, relationships, or conditions exist in the database\n"
             "   d) COMPLEX JOINS: When you need to explore foreign key relationships or understand how tables connect\n"
@@ -921,11 +925,12 @@ class MyVanna(ChromaDB_VectorStore, Ollama):
             "   g) CONDITIONAL LOGIC: When you need to understand data patterns to build proper WHERE clauses or CASE statements\n"
             "   h) PERFORMANCE OPTIMIZATION: When you need to check data volume or distribution to optimize the final query\n"
             "   Always prepend intermediate queries with a comment saying 'intermediate_sql' and provide no explanation.\n"
-            "3. If the provided context is insufficient, please explain why it can't be generated. \n"
-            "4. Please use the most relevant table(s). \n"
-            "5. If the question has been asked and answered before, please repeat the answer exactly as it was given before. \n"
-            f"6. Ensure that the output SQL is {self.dialect}-compliant and executable, and free of syntax errors. \n"
-            "7. IMPORTANT: When generating SQL, respond with ONLY the SQL query - no explanations, no descriptions, no additional text. \n"
+            "4. If the provided context is insufficient, please explain why it can't be generated. \n"
+            "5. Please use the most relevant table(s). \n"
+            "6. If the question has been asked and answered before, please repeat the answer exactly as it was given before. \n"
+            f"7. Ensure that the output SQL is {self.dialect}-compliant and executable, and free of syntax errors. \n"
+            "8. IMPORTANT: When generating SQL, respond with ONLY the SQL query - no explanations, no descriptions, no additional text. \n"
+            "9. Respond in the language of the user's question. \n"
         )
 
         message_log = [self.system_message(system_prompt_content)]
@@ -1058,44 +1063,6 @@ fig.update_layout(title='Sample Plot')
             self.log(title="Chart Decision Error", message=f"Error determining if chart should be generated: {str(e)}")
             return False, ""
 
-    def generate_summary(self, question: str, df: pd.DataFrame, stream: bool = False, **kwargs) -> Union[str, iter]:
-        """
-        Generate a summary of the results of a SQL query with optional streaming support.
-
-        Args:
-            question (str): The question that was asked.
-            df (pd.DataFrame): The results of the SQL query.
-            stream (bool): Whether to return a streaming response.
-            **kwargs: Additional arguments passed to submit_prompt.
-
-        Returns:
-            str or iterator: The summary of the results (string if stream=False, iterator if stream=True).
-        """
-        # Limit dataframe size for summary to avoid token limits
-        df_for_summary = df.head(10) if len(df) > 10 else df
-        
-        message_log = [
-            self.system_message(
-                f"/no_think You are a helpful data assistant. The user asked the question: '{question}'\n\n"
-                f"The following is a pandas DataFrame with the results of the query: \n{df_for_summary.to_markdown()}\n\n"
-            ),
-            self.user_message(
-                "Briefly summarize the data based on the question that was asked. Do not respond with any additional explanation beyond the summary." +
-                self._response_language()
-            ),
-        ]
-
-        if stream:
-            return self.submit_prompt(message_log, stream=True, **kwargs)
-        else:
-            summary_result = self.submit_prompt(message_log, stream=False, **kwargs)
-            
-            # Add summary to chat history for non-streaming case
-            if summary_result:
-                self.add_summary_to_chat_history(summary_result)
-                
-            return summary_result
-
     def generate_summary_stream(self, question: str, df: pd.DataFrame, current_id: str, **kwargs):
         """
         Generate a streaming summary response using Server-Sent Events format.
@@ -1119,8 +1086,7 @@ fig.update_layout(title='Sample Plot')
                     f"The following is a pandas DataFrame with the results of the query: \n{df_for_summary.to_markdown()}\n\n"
                 ),
                 self.user_message(
-                    "Briefly summarize the data based on the question that was asked. Do not respond with any additional explanation beyond the summary." +
-                    self._response_language()
+                    "Briefly summarize the data based on the question that was asked. Do not respond with any additional explanation beyond the summary. Respond in the language of the user's question."
                 ),
             ]
 
@@ -1181,11 +1147,6 @@ fig.update_layout(title='Sample Plot')
             self.log(title="Summary Generation Error", message=error_msg)
             yield f"data: {json.dumps({'type': 'error', 'id': current_id, 'error': error_msg, 'stream_end': True})}\n\n"
 
-    def _response_language(self) -> str:
-        """Return language instruction string for prompts"""
-        if self.language is None:
-            return ""
-        return f" Respond in the {self.language} language."
 
     def add_summary_to_chat_history(self, summary: str, cache_id: str = None):
         """

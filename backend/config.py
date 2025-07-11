@@ -125,7 +125,6 @@ class Config:
         return {
             'model': self.OLLAMA_MODEL,
             'dialect': 'PostgreSQL',
-            'language': 'English',
             'host': self.OLLAMA_HOST,  # Just the host without protocol
             'port': self.OLLAMA_PORT,  # Separate port
             'ollama_host': self.OLLAMA_HOST,  # Vanna Ollama integration expects this key
