@@ -70,6 +70,11 @@ class Config:
     MAX_SQL_ROWS = 1000
     MAX_DF_SIZE_MB = 50
     SAMPLE_DF_SIZE_MB = 10
+
+    # Dataframe context configuration
+    USE_FULL_DATAFRAME_CONTEXT = os.environ.get('USE_FULL_DATAFRAME_CONTEXT', 'true').lower() == 'true'
+    MAX_CONTEXT_ROWS = int(os.environ.get('MAX_CONTEXT_ROWS', '1000'))  # Maximum rows to include in model context
+    MAX_CONTEXT_COLUMNS = int(os.environ.get('MAX_CONTEXT_COLUMNS', '50'))  # Maximum columns to include in model context
     
     @property
     def database_config(self):
@@ -128,7 +133,7 @@ class Config:
             'host': self.OLLAMA_HOST,  # Just the host without protocol
             'port': self.OLLAMA_PORT,  # Separate port
             'ollama_host': self.OLLAMA_HOST,  # Vanna Ollama integration expects this key
-            'max_tokens': 14000,
+            'max_tokens': 32000,
             'path': chromadb_path  # Absolute path for ChromaDB storage
         }
 

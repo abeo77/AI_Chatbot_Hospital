@@ -136,36 +136,52 @@ const ChatMessage = ({ message }) => {
                                 )}
                               </div>
                               {result.results.length > 0 && (
-                                <div className="bg-white dark:bg-gray-800 overflow-hidden">
-                                  <table className="w-full text-sm">
-                                    <thead className="bg-green-100 dark:bg-green-800">
-                                      <tr>
-                                        {Object.keys(result.results[0]).map((key) => (
-                                <th key={key} className="px-3 py-2 text-left text-xs font-semibold text-green-800 dark:text-green-200 uppercase tracking-wider">
-                                  {key}
-                                </th>
-                              ))}
-                            </tr>
-                          </thead>
-                          <tbody className="divide-y divide-green-200 dark:divide-green-700">
-                            {result.results.slice(0, 5).map((row, rowIndex) => (
-                              <tr key={rowIndex} className="hover:bg-green-50 dark:hover:bg-green-900">
-                                {Object.values(row).map((value, cellIndex) => (
-                                  <td key={cellIndex} className="px-3 py-2 text-green-900 dark:text-green-100">
-                                    {value !== null && value !== undefined ? String(value) : '—'}
-                                  </td>
-                                ))}
-                              </tr>
-                            ))}
-                          </tbody>
-                        </table>
-                        {result.totalRows > 5 && (
-                          <div className="px-3 py-2 bg-green-50 dark:bg-green-800 text-xs text-green-600 dark:text-green-300 text-center">
-                            Showing first 5 of {result.totalRows} rows
-                          </div>
-                        )}
-                      </div>
-                    )}
+                                <div className="bg-white dark:bg-gray-800 rounded-lg border border-green-200 dark:border-green-700">
+                                  {/* Scrollable table container with forced height */}
+                                  <div
+                                    className="overflow-auto border border-green-200 dark:border-green-700 rounded-t-lg"
+                                    style={{
+                                      maxHeight: result.results.length > 2 ? "200px" : "auto",
+                                      minHeight: result.results.length > 2 ? "200px" : "auto"
+                                    }}
+                                  >
+                                    <table className="w-full text-sm">
+                                      {/* Sticky header */}
+                                      <thead className="bg-green-100 dark:bg-green-800 sticky top-0 z-10">
+                                        <tr>
+                                          {Object.keys(result.results[0]).map((key) => (
+                                            <th key={key} className="px-3 py-2 text-left text-xs font-semibold text-green-800 dark:text-green-200 uppercase tracking-wider bg-green-100 dark:bg-green-800">
+                                              {key}
+                                            </th>
+                                          ))}
+                                        </tr>
+                                      </thead>
+                                      <tbody className="divide-y divide-green-200 dark:divide-green-700">
+                                        {result.results.map((row, rowIndex) => (
+                                          <tr key={rowIndex} className="hover:bg-green-50 dark:hover:bg-green-900">
+                                            {Object.values(row).map((value, cellIndex) => (
+                                              <td key={cellIndex} className="px-3 py-2 text-green-900 dark:text-green-100 whitespace-nowrap">
+                                                {value !== null && value !== undefined ? String(value) : '—'}
+                                              </td>
+                                            ))}
+                                          </tr>
+                                        ))}
+                                      </tbody>
+                                    </table>
+                                  </div>
+                                  {/* Row count indicator - fixed at bottom */}
+                                  <div className="px-3 py-2 bg-green-50 dark:bg-green-800 border-t border-green-200 dark:border-green-700 text-xs text-green-600 dark:text-green-300 rounded-b-lg">
+                                    <div className="flex justify-between items-center">
+                                      <span>Showing all {result.results.length} rows</span>
+                                      {result.results.length > 2 && (
+                                        <span className="text-green-700 dark:text-green-300">
+                                          💡 Scroll to view more data
+                                        </span>
+                                      )}
+                                    </div>
+                                  </div>
+                                </div>
+                              )}
                   </div>
                           )}
                         </div>
@@ -233,34 +249,50 @@ const ChatMessage = ({ message }) => {
                       )}
                     </div>
                     {message.intermediateResults.length > 0 && (
-                      <div className="bg-white dark:bg-gray-800 overflow-hidden">
-                        <table className="w-full text-sm">
-                          <thead className="bg-green-100 dark:bg-green-800">
-                            <tr>
-                              {Object.keys(message.intermediateResults[0]).map((key) => (
-                                <th key={key} className="px-3 py-2 text-left text-xs font-semibold text-green-800 dark:text-green-200 uppercase tracking-wider">
-                                  {key}
-                                </th>
-                              ))}
-                            </tr>
-                          </thead>
-                          <tbody className="divide-y divide-green-200 dark:divide-green-700">
-                            {message.intermediateResults.slice(0, 5).map((row, rowIndex) => (
-                              <tr key={rowIndex} className="hover:bg-green-50 dark:hover:bg-green-900">
-                                {Object.values(row).map((value, cellIndex) => (
-                                  <td key={cellIndex} className="px-3 py-2 text-green-900 dark:text-green-100">
-                                    {value !== null && value !== undefined ? String(value) : '—'}
-                                  </td>
+                      <div className="bg-white dark:bg-gray-800 rounded-lg border border-green-200 dark:border-green-700">
+                        {/* Scrollable table container with forced height */}
+                        <div
+                          className="overflow-auto border border-green-200 dark:border-green-700 rounded-t-lg"
+                          style={{
+                            maxHeight: message.intermediateResults.length > 2 ? "200px" : "auto",
+                            minHeight: message.intermediateResults.length > 2 ? "200px" : "auto"
+                          }}
+                        >
+                          <table className="w-full text-sm">
+                            {/* Sticky header */}
+                            <thead className="bg-green-100 dark:bg-green-800 sticky top-0 z-10">
+                              <tr>
+                                {Object.keys(message.intermediateResults[0]).map((key) => (
+                                  <th key={key} className="px-3 py-2 text-left text-xs font-semibold text-green-800 dark:text-green-200 uppercase tracking-wider bg-green-100 dark:bg-green-800">
+                                    {key}
+                                  </th>
                                 ))}
                               </tr>
-                            ))}
-                          </tbody>
-                        </table>
-                        {message.totalRows > 5 && (
-                          <div className="px-3 py-2 bg-green-50 dark:bg-green-800 text-xs text-green-600 dark:text-green-300 text-center">
-                            Showing first 5 of {message.totalRows} rows
+                            </thead>
+                            <tbody className="divide-y divide-green-200 dark:divide-green-700">
+                              {message.intermediateResults.map((row, rowIndex) => (
+                                <tr key={rowIndex} className="hover:bg-green-50 dark:hover:bg-green-900">
+                                  {Object.values(row).map((value, cellIndex) => (
+                                    <td key={cellIndex} className="px-3 py-2 text-green-900 dark:text-green-100 whitespace-nowrap">
+                                      {value !== null && value !== undefined ? String(value) : '—'}
+                                    </td>
+                                  ))}
+                                </tr>
+                              ))}
+                            </tbody>
+                          </table>
+                        </div>
+                        {/* Row count indicator - fixed at bottom */}
+                        <div className="px-3 py-2 bg-green-50 dark:bg-green-800 border-t border-green-200 dark:border-green-700 text-xs text-green-600 dark:text-green-300 rounded-b-lg">
+                          <div className="flex justify-between items-center">
+                            <span>Showing all {message.intermediateResults.length} rows</span>
+                            {message.intermediateResults.length > 2 && (
+                              <span className="text-green-700 dark:text-green-300">
+                                💡 Scroll to view more data
+                              </span>
+                            )}
                           </div>
-                        )}
+                        </div>
                       </div>
                     )}
                   </div>
@@ -420,7 +452,11 @@ const ChatMessage = ({ message }) => {
             {/* Data Table */}
             {message.tableData && (
               <div className="mt-4">
-                <DataTable data={message.tableData} />
+                <DataTable
+                  data={message.tableData}
+                  maxHeight="500px"
+                  isIntermediate={false}
+                />
               </div>
             )}
 

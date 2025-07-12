@@ -101,10 +101,25 @@ class MyVanna(ChromaDB_VectorStore, Ollama):
         log_message = f"Vanna: {title} - {message}" if title else f"Vanna: {message}"
         logger.info(log_message)
 
-    def _serialize_dataframe_for_json(self, df: pd.DataFrame, max_rows: int = 5) -> List[Dict]:
+    def _serialize_dataframe_for_json(self, df: pd.DataFrame, max_rows: int = None) -> List[Dict]:
         """Convert DataFrame to JSON-serializable format, handling Decimal and other types"""
         try:
-            # Get preview of data
+            # Import config to check if we should use full dataframe
+            try:
+                from backend.config import Config
+                config = Config()
+            except ImportError:
+                from config import Config
+                config = Config()
+
+            # Determine how many rows to include
+            if max_rows is None:
+                if config.USE_FULL_DATAFRAME_CONTEXT:
+                    max_rows = min(len(df), config.MAX_CONTEXT_ROWS)
+                else:
+                    max_rows = 5  # Default behavior
+
+            # Get data (full or preview)
             preview_df = df.head(max_rows) if len(df) > max_rows else df
             results_dict = preview_df.to_dict('records')
 
@@ -508,7 +523,8 @@ class MyVanna(ChromaDB_VectorStore, Ollama):
                 self.log(title=f"Added Intermediate SQL #{iteration_count} Results to Chat History", message=f"Added {len(df)} rows of intermediate results to model context")
 
                 # Show intermediate results to user with proper JSON serialization
-                results_dict = self._serialize_dataframe_for_json(df, max_rows=5)
+                # Use full dataframe for intermediate results (no 5-row limit)
+                results_dict = self._serialize_dataframe_for_json(df, max_rows=None)
 
                 if results_dict:
                     yield f"data: {json.dumps({'type': 'intermediate_results', 'id': current_id, 'results': results_dict, 'total_rows': len(df), 'iteration': iteration_count, 'message': f'Intermediate query #{iteration_count} found {len(df)} rows.'})}\n\n"
@@ -931,6 +947,8 @@ class MyVanna(ChromaDB_VectorStore, Ollama):
             f"7. Ensure that the output SQL is {self.dialect}-compliant and executable, and free of syntax errors. \n"
             "8. IMPORTANT: When generating SQL, respond with ONLY the SQL query - no explanations, no descriptions, no additional text. \n"
             "9. Respond in the language of the user's question. \n"
+            "10. Only generate a single SQL query.\n"
+            
         )
 
         message_log = [self.system_message(system_prompt_content)]
@@ -1183,8 +1201,33 @@ fig.update_layout(title='Sample Plot')
             is_intermediate (bool): Whether this is an intermediate SQL query (default: True)
         """
         if df is not None and not df.empty:
-            # Limit dataframe size for context to avoid token limits
-            df_for_context = df.head(5) if len(df) > 5 else df
+            # Import config to check if we should use full dataframe context
+            try:
+                from backend.config import Config
+                config = Config()
+            except ImportError:
+                from config import Config
+                config = Config()
+
+            # Determine how much data to include in context
+            if config.USE_FULL_DATAFRAME_CONTEXT:
+                # Use full dataframe but respect limits
+                max_rows = min(len(df), config.MAX_CONTEXT_ROWS)
+                max_cols = min(len(df.columns), config.MAX_CONTEXT_COLUMNS)
+
+                # Select columns if there are too many
+                if len(df.columns) > max_cols:
+                    df_for_context = df.iloc[:max_rows, :max_cols]
+                    column_note = f" (showing first {max_cols} of {len(df.columns)} columns)"
+                else:
+                    df_for_context = df.head(max_rows)
+                    column_note = ""
+
+                data_description = f"Full data{column_note}" if max_rows == len(df) else f"Data (showing {max_rows} of {len(df)} rows{column_note})"
+            else:
+                # Use original sampling behavior
+                df_for_context = df.head(5) if len(df) > 5 else df
+                data_description = "Sample data"
 
             # Format the dataframe context with clear intermediate/final marking
             sql_type = "[INTERMEDIATE_SQL_RESULT]" if is_intermediate else "[FINAL_SQL_RESULT]"
@@ -1192,7 +1235,7 @@ fig.update_layout(title='Sample Plot')
                 f"{sql_type} Executed SQL: {sql}",
                 f"Result summary: {len(df)} rows, {len(df.columns)} columns",
                 f"Columns: {', '.join(df.columns.tolist())}",
-                f"Sample data:\n{df_for_context.to_markdown(index=False)}"
+                f"{data_description}:\n{df_for_context.to_markdown(index=False)}"
             ]
 
             formatted_context = "\n".join(context_parts)

@@ -68,5 +68,75 @@ module.exports = {
       }
     },
   },
-  plugins: [],
+  plugins: [
+    // Custom scrollbar plugin
+    function({ addUtilities }) {
+      const scrollbarUtilities = {
+        '.scrollbar-thin': {
+          'scrollbar-width': 'thin',
+          '&::-webkit-scrollbar': {
+            width: '8px',
+            height: '8px',
+          },
+        },
+        '.scrollbar-thumb-gray-300': {
+          '&::-webkit-scrollbar-thumb': {
+            backgroundColor: '#d1d5db',
+            borderRadius: '4px',
+          },
+          '&::-webkit-scrollbar-thumb:hover': {
+            backgroundColor: '#9ca3af',
+          },
+        },
+        '.scrollbar-thumb-gray-600': {
+          '&::-webkit-scrollbar-thumb': {
+            backgroundColor: '#4b5563',
+            borderRadius: '4px',
+          },
+          '&::-webkit-scrollbar-thumb:hover': {
+            backgroundColor: '#374151',
+          },
+        },
+        '.scrollbar-thumb-green-300': {
+          '&::-webkit-scrollbar-thumb': {
+            backgroundColor: '#86efac',
+            borderRadius: '4px',
+          },
+          '&::-webkit-scrollbar-thumb:hover': {
+            backgroundColor: '#4ade80',
+          },
+        },
+        '.scrollbar-thumb-green-600': {
+          '&::-webkit-scrollbar-thumb': {
+            backgroundColor: '#16a34a',
+            borderRadius: '4px',
+          },
+          '&::-webkit-scrollbar-thumb:hover': {
+            backgroundColor: '#15803d',
+          },
+        },
+        '.scrollbar-track-gray-100': {
+          '&::-webkit-scrollbar-track': {
+            backgroundColor: '#f3f4f6',
+          },
+        },
+        '.scrollbar-track-gray-800': {
+          '&::-webkit-scrollbar-track': {
+            backgroundColor: '#1f2937',
+          },
+        },
+        '.scrollbar-track-green-100': {
+          '&::-webkit-scrollbar-track': {
+            backgroundColor: '#dcfce7',
+          },
+        },
+        '.scrollbar-track-green-800': {
+          '&::-webkit-scrollbar-track': {
+            backgroundColor: '#166534',
+          },
+        },
+      };
+      addUtilities(scrollbarUtilities);
+    },
+  ],
 }
