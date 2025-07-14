@@ -3,6 +3,7 @@ import LoadingSpinner from '../UI/LoadingSpinner';
 import DoctorDetailsModal from './DoctorDetailsModal';
 import PatientDetailsModal from './PatientDetailsModal';
 import ConsultationDetailsModal from './ConsultationDetailsModal';
+import authFetch from '../../utils/authFetch';
 
 const DoctorSearchModal = () => {
   const [searchQuery, setSearchQuery] = useState('');
@@ -31,7 +32,7 @@ const DoctorSearchModal = () => {
     setHasSearched(true);
 
     try {
-      const response = await fetch('/api/v1/search/doctors', {
+      const response = await authFetch('/api/v1/search/doctors', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json'

@@ -22,7 +22,7 @@ async def health_check(request: Request):
 async def get_api_version():
     """Get API version information"""
     return {
-        "api_version": "2.0.0",
+        "api_version": "1.0.0",
         "current_version": "v1",
         "supported_versions": ["v1"],
         "version_info": {

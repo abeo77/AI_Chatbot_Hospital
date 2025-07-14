@@ -4,12 +4,15 @@ from dotenv import load_dotenv
 load_dotenv()
 
 class Config:
+
     SECRET_KEY = os.environ.get('SECRET_KEY', 'dev_key_change_in_production')
     DEBUG = os.environ.get('DEBUG', 'False').lower() == 'true'
     USE_RELOADER = os.environ.get('USE_RELOADER', 'False').lower() == 'true'
 
+    USE_LOCAL_DB = os.environ.get('USE_LOCAL_DB', 'false').lower() == 'true'
+
     # Hospital Database configuration (for SQL queries)
-    HOSPITAL_DB_HOST = os.environ.get('HOSPITAL_DB_HOST', 'aws-0-ap-southeast-1.pooler.supabase.com')
+    _HOSPITAL_DB_HOST = os.environ.get('HOSPITAL_DB_HOST', 'aws-0-ap-southeast-1.pooler.supabase.com')
     HOSPITAL_DB_NAME = os.environ.get('HOSPITAL_DB_NAME', 'postgres')
     HOSPITAL_DB_USER = os.environ.get('HOSPITAL_DB_USER', 'postgres.ixajpflnkexezmsxyofd')
     HOSPITAL_DB_PASSWORD = os.environ.get('HOSPITAL_DB_PASSWORD', '123456')
@@ -23,7 +26,7 @@ class Config:
         raise ValueError(f"Invalid HOSPITAL_DB_PORT value: {e}")
 
     # App Database configuration (for authentication and app data)
-    APP_DB_HOST = os.environ.get('APP_DB_HOST', 'aws-0-ap-southeast-1.pooler.supabase.com')
+    _APP_DB_HOST = os.environ.get('APP_DB_HOST', 'aws-0-ap-southeast-1.pooler.supabase.com')
     APP_DB_NAME = os.environ.get('APP_DB_NAME', 'postgres')
     APP_DB_USER = os.environ.get('APP_DB_USER', 'postgres.oizrmaqixykhjftegmtv')
     APP_DB_PASSWORD = os.environ.get('APP_DB_PASSWORD', '123456')
@@ -35,6 +38,14 @@ class Config:
             raise ValueError(f"Invalid app database port number: {APP_DB_PORT}")
     except ValueError as e:
         raise ValueError(f"Invalid APP_DB_PORT value: {e}")
+
+    # Override DB hosts if using local Docker DBs
+    if USE_LOCAL_DB:
+        HOSPITAL_DB_HOST = 'hospital-db'
+        APP_DB_HOST = 'app-db'
+    else:
+        HOSPITAL_DB_HOST = _HOSPITAL_DB_HOST
+        APP_DB_HOST = _APP_DB_HOST
 
     # Legacy database configuration (for backward compatibility)
     DB_HOST = HOSPITAL_DB_HOST

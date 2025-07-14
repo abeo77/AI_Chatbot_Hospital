@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import LoadingSpinner from '../components/UI/LoadingSpinner';
+import authFetch from '../utils/authFetch';
 import PatientDetailsModal from '../components/Modals/PatientDetailsModal';
 import ConsultationDetailsModal from '../components/Modals/ConsultationDetailsModal';
 import DoctorDetailsModal from '../components/Modals/DoctorDetailsModal';

@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
+import authFetch from '../utils/authFetch';
 
 const AuthContext = createContext();
 
@@ -75,7 +76,7 @@ export const AuthProvider = ({ children }) => {
   const logout = async () => {
     try {
       // Call logout endpoint if needed
-      await fetch('/api/v1/auth/logout', { method: 'POST' });
+      await authFetch('/api/v1/auth/logout', { method: 'POST' });
     } catch (error) {
       console.error('Logout error:', error);
     } finally {

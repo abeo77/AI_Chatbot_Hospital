@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import LoadingSpinner from '../UI/LoadingSpinner';
+import authFetch from '../../utils/authFetch';
 
 const PatientDetailsModal = ({ isOpen, onClose, patientId }) => {
   const [patientData, setPatientData] = useState(null);
@@ -26,7 +27,7 @@ const PatientDetailsModal = ({ isOpen, onClose, patientId }) => {
     setError('');
     
     try {
-      const response = await fetch(`/api/v1/patients/${patientId}/details`);
+      const response = await authFetch(`/api/v1/patients/${patientId}/details`);
       const data = await response.json();
       
       if (response.ok) {
