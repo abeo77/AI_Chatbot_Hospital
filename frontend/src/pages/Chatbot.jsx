@@ -433,6 +433,11 @@ const Chatbot = () => {
 
     try {
       const response = await authFetch(`/api/v1/sql/run_sql?id=${vannaId}`);
+
+      // Check if response is ok or if it's an error response with JSON
+      if (!response.ok && response.status !== 500) {
+        throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+      }
       const data = await response.json();
 
       // Clear the correction timer since we got a response
@@ -448,30 +453,40 @@ const Chatbot = () => {
           executionStatus: null
         });
 
+        const errorData = data;
+
         // Handle SQL execution errors with detailed feedback
-        if (data.llm_explanation) {
-          addMessage(`SQL Execution Failed: ${data.llm_explanation}`, 'bot', {
+        if (errorData.llm_explanation) {
+          addMessage(`SQL Execution Failed: ${errorData.llm_explanation}`, 'bot', {
             isError: true,
-            failedSql: data.failed_sql || sqlQuery,
+            failedSql: errorData.failed_sql || sqlQuery,
             sqlTimestamp: new Date().toLocaleTimeString()
           });
-        } else if (data.attempted_corrected_sql) {
-          // Show that original SQL failed and correction was attempted
+        } else if (errorData.attempted_corrected_sql) {
+          // Show that original SQL failed and correction was attempted but also failed
           addMessage(`❌ Original SQL failed - Attempted automatic correction also failed`, 'bot', {
             isError: true,
-            failedSql: data.failed_sql,
+            failedSql: errorData.failed_sql,
             correctedSqlInfo: {
-              originalSql: data.failed_sql,
-              correctedSql: data.attempted_corrected_sql,
+              originalSql: errorData.failed_sql,
+              correctedSql: errorData.attempted_corrected_sql,
               bothFailed: true
             },
             sqlTimestamp: new Date().toLocaleTimeString(),
-            content: `Error Details:\n- Initial SQL Error: ${data.error}\n- Correction attempt also failed`
+            content: `Error Details:\n- Initial SQL Error: ${errorData.error}\n- Correction attempt also failed`
+          });
+        } else if (errorData.llm_correction_output) {
+          // Show that original SQL failed and correction was attempted but wasn't valid
+          addMessage(`❌ Original SQL failed - Automatic correction was not valid`, 'bot', {
+            isError: true,
+            failedSql: errorData.failed_sql,
+            sqlTimestamp: new Date().toLocaleTimeString(),
+            content: `Error Details:\n- Initial SQL Error: ${errorData.error}\n- LLM provided invalid correction: ${errorData.llm_correction_output}`
           });
         } else {
-          addMessage(`SQL Execution Failed: ${data.error}`, 'bot', {
+          addMessage(`SQL Execution Failed: ${errorData.error || data.error}`, 'bot', {
             isError: true,
-            failedSql: data.failed_sql || sqlQuery,
+            failedSql: errorData.failed_sql || data.failed_sql || sqlQuery,
             sqlTimestamp: new Date().toLocaleTimeString(),
             content: `The SQL query could not be executed. Please try rephrasing your question.`
           });
