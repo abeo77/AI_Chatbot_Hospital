@@ -51,7 +51,7 @@ const Settings = () => {
     setSaveMessage('');
 
     try {
-      const response = await fetch('/api/v0/settings', {
+      const response = await authFetch('/api/v0/settings', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json'

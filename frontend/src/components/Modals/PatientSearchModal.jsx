@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import LoadingSpinner from '../UI/LoadingSpinner';
 import PatientDetailsModal from './PatientDetailsModal';
+import authFetch from '../../utils/authFetch';
 
 const PatientSearchModal = () => {
   const [searchQuery, setSearchQuery] = useState('');
@@ -25,7 +26,7 @@ const PatientSearchModal = () => {
     setHasSearched(true);
 
     try {
-      const response = await fetch('/api/v1/search/patients', {
+      const response = await authFetch('/api/v1/search/patients', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json'

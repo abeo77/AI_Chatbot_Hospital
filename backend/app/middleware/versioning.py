@@ -17,7 +17,7 @@ class APIVersionMiddleware(BaseHTTPMiddleware):
     Middleware to add API version headers to all responses
     """
 
-    def __init__(self, app, api_version: str = "2.0.0"):
+    def __init__(self, app, api_version: str = "1.0.0"):
         super().__init__(app)
         self.api_version = api_version
 
@@ -86,7 +86,7 @@ def add_version_info_to_response(response_data: dict, request: Request) -> dict:
     # Add version metadata to response
     if isinstance(response_data, dict):
         response_data["_meta"] = {
-            "api_version": "2.0.0",
+            "api_version": "1.0.0",
             "endpoint_version": version_info["version"],
             "version_status": version_info["status"],
             "is_legacy": version_info["is_legacy"],

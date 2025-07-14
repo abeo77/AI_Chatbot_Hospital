@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import LoadingSpinner from '../components/UI/LoadingSpinner';
+import authFetch from '../utils/authFetch';
 
 const DoctorSearch = () => {
   const [searchQuery, setSearchQuery] = useState('');

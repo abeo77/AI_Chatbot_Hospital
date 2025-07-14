@@ -15,7 +15,7 @@ logging.basicConfig(
     level=logging.INFO,
     format='%(asctime)s - %(levelname)s - %(message)s',
     handlers=[
-        logging.FileHandler(f'database_manager_{datetime.now().strftime("%Y%m%d_%H%M%S")}.log'),
+        logging.FileHandler(f'logs/database_manager_{datetime.now().strftime("%Y%m%d_%H%M%S")}.log'),
         logging.StreamHandler()
     ]
 )
@@ -267,12 +267,15 @@ class DatabaseManager:
             return False
 
     def _generate_username(self, last_name, first_name, existing_usernames):
-        # Simple username generator: lastname + first initial + number
+        # Simple username generator: lastname + first initial + number, trimmed of all whitespaces
         base_username = f"{last_name.lower()}{first_name[0].lower() if first_name else ''}"
         counter = 1
         username = f"{base_username}{counter}"
+        # Remove all whitespaces from username
+        username = ''.join(username.split())
         while username in existing_usernames:
             counter += 1
             username = f"{base_username}{counter}"
+            username = ''.join(username.split())
         existing_usernames.add(username)
         return username

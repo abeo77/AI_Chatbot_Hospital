@@ -33,9 +33,10 @@ CREATE TABLE "user" (
     first_name TEXT NOT NULL,
     last_name TEXT NOT NULL,
     password_hash TEXT NOT NULL,
+    password_history JSONB,
     department_id INTEGER REFERENCES department(id),
     role_id INTEGER REFERENCES role(id),
-    is_active BOOLEAN DEFAULT TRUE,
+    is_active BOOLEAN NOT NULL DEFAULT TRUE,
     created_at TIMESTAMP DEFAULT now(),
     updated_at TIMESTAMP DEFAULT now(),
     last_login TIMESTAMP NULL
