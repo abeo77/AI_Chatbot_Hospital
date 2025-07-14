@@ -134,6 +134,27 @@ class MyVanna(ChromaDB_VectorStore, Ollama):
                         row[key] = float(value)
                     elif isinstance(value, (pd.Timestamp, pd.Timedelta)):
                         row[key] = str(value)
+                    elif isinstance(value, (int, float)) and 'date' in key.lower():
+                        # Handle timestamp values in date columns (convert to readable date)
+                        try:
+                            import datetime
+                            # Convert timestamp (in milliseconds) to datetime
+                            if value > 0:
+                                dt = datetime.datetime.fromtimestamp(value / 1000)
+                                row[key] = dt.strftime('%Y-%m-%d')
+                            else:
+                                # Handle negative timestamps (dates before 1970)
+                                dt = datetime.datetime.fromtimestamp(value / 1000)
+                                row[key] = dt.strftime('%Y-%m-%d')
+                        except (ValueError, OSError):
+                            # If timestamp conversion fails, keep as string
+                            row[key] = str(value)
+                    elif hasattr(value, 'date') and callable(getattr(value, 'date')):
+                        # Handle datetime objects
+                        row[key] = value.strftime('%Y-%m-%d %H:%M:%S') if hasattr(value, 'strftime') else str(value)
+                    elif hasattr(value, '__class__') and 'date' in str(value.__class__).lower():
+                        # Handle date objects
+                        row[key] = value.strftime('%Y-%m-%d') if hasattr(value, 'strftime') else str(value)
 
             return results_dict
         except Exception as e:
@@ -493,7 +514,7 @@ class MyVanna(ChromaDB_VectorStore, Ollama):
             current_response = llm_response
 
             # Enhanced user notification about intermediate SQL process
-            yield f"data: {json.dumps({'type': 'intermediate_notification', 'id': current_id, 'message': 'The system has decided to run intermediate SQL queries to explore the available data, then generate the final optimized query based on those results.'})}\n\n"
+            yield f"data: {json.dumps({'type': 'intermediate_notification', 'id': current_id, 'message': 'The system has decided to run intermediate SQL queries to explore the available data, then generate the final optimized query based on those results.'}, default=str)}\n\n"
 
             # Loop to handle multiple intermediate SQL queries
             while self._is_intermediate_sql(current_response) and iteration_count < max_iterations:
@@ -503,11 +524,11 @@ class MyVanna(ChromaDB_VectorStore, Ollama):
                 intermediate_sql = self.extract_sql(current_response)
 
                 if not self.is_sql_valid(intermediate_sql):
-                    yield f"data: {json.dumps({'type': 'error', 'id': current_id, 'error': f'Invalid intermediate SQL generated in iteration {iteration_count}', 'stream_end': True})}\n\n"
+                    yield f"data: {json.dumps({'type': 'error', 'id': current_id, 'error': f'Invalid intermediate SQL generated in iteration {iteration_count}', 'stream_end': True}, default=str)}\n\n"
                     return
 
                 # Show the intermediate SQL query with iteration number
-                yield f"data: {json.dumps({'type': 'intermediate_sql', 'id': current_id, 'sql': intermediate_sql, 'iteration': iteration_count, 'message': f'Executing intermediate query #{iteration_count} to explore data...'})}\n\n"
+                yield f"data: {json.dumps({'type': 'intermediate_sql', 'id': current_id, 'sql': intermediate_sql, 'iteration': iteration_count, 'message': f'Executing intermediate query #{iteration_count} to explore data...'}, default=str)}\n\n"
 
                 self.log(title=f"Running Intermediate SQL #{iteration_count}", message=intermediate_sql)
 
@@ -527,10 +548,10 @@ class MyVanna(ChromaDB_VectorStore, Ollama):
                 results_dict = self._serialize_dataframe_for_json(df, max_rows=None)
 
                 if results_dict:
-                    yield f"data: {json.dumps({'type': 'intermediate_results', 'id': current_id, 'results': results_dict, 'total_rows': len(df), 'iteration': iteration_count, 'message': f'Intermediate query #{iteration_count} found {len(df)} rows.'})}\n\n"
+                    yield f"data: {json.dumps({'type': 'intermediate_results', 'id': current_id, 'results': results_dict, 'total_rows': len(df), 'iteration': iteration_count, 'message': f'Intermediate query #{iteration_count} found {len(df)} rows.'}, default=str)}\n\n"
                 else:
                     # Fallback: send results without data, just the count
-                    yield f"data: {json.dumps({'type': 'intermediate_results', 'id': current_id, 'results': [], 'total_rows': len(df), 'iteration': iteration_count, 'message': f'Intermediate query #{iteration_count} found {len(df)} rows (data preview unavailable).'})}\n\n"
+                    yield f"data: {json.dumps({'type': 'intermediate_results', 'id': current_id, 'results': [], 'total_rows': len(df), 'iteration': iteration_count, 'message': f'Intermediate query #{iteration_count} found {len(df)} rows (data preview unavailable).'}, default=str)}\n\n"
 
                 # Check if we're about to exceed max iterations before making LLM call
                 if iteration_count >= max_iterations:
@@ -561,7 +582,7 @@ class MyVanna(ChromaDB_VectorStore, Ollama):
 
                 # Notify user about next iteration (only if we're going to continue and haven't hit max)
                 if iteration_count < max_iterations:
-                    yield f"data: {json.dumps({'type': 'next_iteration_start', 'id': current_id, 'iteration': iteration_count + 1, 'message': f'Generating next query based on {iteration_count} intermediate result(s)...'})}\n\n"
+                    yield f"data: {json.dumps({'type': 'next_iteration_start', 'id': current_id, 'iteration': iteration_count + 1, 'message': f'Generating next query based on {iteration_count} intermediate result(s)...'}, default=str)}\n\n"
 
                 # Generate next SQL with streaming - start fresh for each iteration
                 next_llm_stream = self.submit_prompt(next_prompt, stream=True, **kwargs)
@@ -601,7 +622,7 @@ class MyVanna(ChromaDB_VectorStore, Ollama):
             if iteration_count >= max_iterations:
                 if self._is_intermediate_sql(current_response):
                     # LLM still wants to continue but we've hit the limit
-                    yield f"data: {json.dumps({'type': 'intermediate_notification', 'id': current_id, 'message': f'🔄 Maximum intermediate SQL iterations ({max_iterations}) reached. Calling specialized assistant to generate final query based on all {len(intermediate_queries)} intermediate results...'})}\n\n"
+                    yield f"data: {json.dumps({'type': 'intermediate_notification', 'id': current_id, 'message': f'🔄 Maximum intermediate SQL iterations ({max_iterations}) reached. Calling specialized assistant to generate final query based on all {len(intermediate_queries)} intermediate results...'}, default=str)}\n\n"
 
                     # Call assistant to generate final SQL based on all accumulated context
                     final_sql = yield from self._generate_final_sql_with_assistant(
@@ -617,7 +638,7 @@ class MyVanna(ChromaDB_VectorStore, Ollama):
                     )
 
                     if not final_sql:
-                        yield f"data: {json.dumps({'type': 'error', 'id': current_id, 'error': f'Assistant could not generate valid final SQL after {max_iterations} intermediate iterations. Please refine your question.', 'stream_end': True})}\n\n"
+                        yield f"data: {json.dumps({'type': 'error', 'id': current_id, 'error': f'Assistant could not generate valid final SQL after {max_iterations} intermediate iterations. Please refine your question.', 'stream_end': True}, default=str)}\n\n"
                         return
                 else:
                     # We exited normally, current_response should contain final SQL
@@ -637,7 +658,7 @@ class MyVanna(ChromaDB_VectorStore, Ollama):
             self.log(title="Final SQL Context Summary", message="\n".join(context_summary))
 
             # Notify user about final SQL generation
-            yield f"data: {json.dumps({'type': 'final_sql_generation_complete', 'id': current_id, 'message': f'Final query generated after {len(intermediate_queries)} intermediate step(s).'})}\n\n"
+            yield f"data: {json.dumps({'type': 'final_sql_generation_complete', 'id': current_id, 'message': f'Final query generated after {len(intermediate_queries)} intermediate step(s).'}, default=str)}\n\n"
 
             if self.is_sql_valid(final_sql):
                 # Cache all intermediate and final SQL
@@ -655,18 +676,18 @@ class MyVanna(ChromaDB_VectorStore, Ollama):
 
                 # Return final SQL result with enhanced metadata
                 try:
-                    yield f"data: {json.dumps({'type': 'sql_result', 'id': current_id, 'text': final_sql, 'full_response': current_response, 'intermediate_queries': intermediate_queries, 'intermediate_results_count': [len(df) for df in intermediate_results], 'used_intermediate_sql': True, 'intermediate_count': len(intermediate_queries), 'stream_end': True})}\n\n"
+                    yield f"data: {json.dumps({'type': 'sql_result', 'id': current_id, 'text': final_sql, 'full_response': current_response, 'intermediate_queries': intermediate_queries, 'intermediate_results_count': [len(df) for df in intermediate_results], 'used_intermediate_sql': True, 'intermediate_count': len(intermediate_queries), 'stream_end': True}, default=str)}\n\n"
                 except Exception as e:
                     self.log(title="Final SQL Result Serialization Error", message=f"Error serializing final SQL result: {str(e)}")
                     # Fallback without intermediate_queries if they contain non-serializable data
-                    yield f"data: {json.dumps({'type': 'sql_result', 'id': current_id, 'text': final_sql, 'full_response': current_response, 'used_intermediate_sql': True, 'intermediate_count': len(intermediate_queries), 'stream_end': True})}\n\n"
+                    yield f"data: {json.dumps({'type': 'sql_result', 'id': current_id, 'text': final_sql, 'full_response': current_response, 'used_intermediate_sql': True, 'intermediate_count': len(intermediate_queries), 'stream_end': True}, default=str)}\n\n"
             else:
-                yield f"data: {json.dumps({'type': 'error', 'id': current_id, 'error': 'Could not generate valid final SQL from intermediate results', 'intermediate_queries': intermediate_queries, 'stream_end': True})}\n\n"
+                yield f"data: {json.dumps({'type': 'error', 'id': current_id, 'error': 'Could not generate valid final SQL from intermediate results', 'intermediate_queries': intermediate_queries, 'stream_end': True}, default=str)}\n\n"
 
         except Exception as e:
             error_msg = f"Error processing intermediate SQL: {str(e)}"
             self.log(title="Intermediate SQL Processing Error", message=error_msg)
-            yield f"data: {json.dumps({'type': 'error', 'id': current_id, 'error': error_msg, 'stream_end': True})}\n\n"
+            yield f"data: {json.dumps({'type': 'error', 'id': current_id, 'error': error_msg, 'stream_end': True}, default=str)}\n\n"
 
     def _generate_final_sql_with_assistant(self, question: str, intermediate_queries: list,
                                          intermediate_results: list, initial_prompt_config: str,
@@ -737,7 +758,7 @@ class MyVanna(ChromaDB_VectorStore, Ollama):
             self.log(title="Assistant Final SQL Prompt", message=json.dumps(message_log, indent=2))
 
             # Notify user about assistant generation
-            yield f"data: {json.dumps({'type': 'final_sql_generation_complete', 'id': current_id, 'message': f'Assistant generating final query based on {len(intermediate_queries)} intermediate results...'})}\n\n"
+            yield f"data: {json.dumps({'type': 'final_sql_generation_complete', 'id': current_id, 'message': f'Assistant generating final query based on {len(intermediate_queries)} intermediate results...'}, default=str)}\n\n"
 
             # Generate final SQL with streaming
             llm_stream = self.submit_prompt(message_log, stream=True, **kwargs)

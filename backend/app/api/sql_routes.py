@@ -109,7 +109,13 @@ async def run_sql_api(
         # Add dataframe results to model context
         vn.add_dataframe_to_chat_history(sql=sql, df=df, cache_id=id, is_intermediate=False)
 
-        df_json = df_display.to_json(orient='records') if not df_display.empty else "[]"
+        # Use proper serialization that handles dates and other non-JSON types
+        if not df_display.empty:
+            df_records = vn._serialize_dataframe_for_json(df_display, max_rows=None)
+            import json
+            df_json = json.dumps(df_records)
+        else:
+            df_json = "[]"
 
         metadata = {
             "total_rows": len(df),
