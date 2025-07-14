@@ -1,194 +1,431 @@
-# Vanna PostgreSQL Ollama ChromaDB Application
+# Hospital Assistant System
 
-This project is a Flask-based application that integrates Vanna.ai with a PostgreSQL database, Ollama for LLM capabilities, and ChromaDB for vector storage.
+A modern AI-powered hospital management system with natural language SQL queries, built with FastAPI backend and React frontend. This application integrates Vanna.ai with PostgreSQL databases, Ollama for LLM capabilities, and ChromaDB for vector storage, providing an intelligent interface for hospital data analysis.
 
-## Features
+## 🚀 Features
 
-*   **Vanna.ai Integration:** Leverages Vanna for natural language to SQL generation.
-*   **PostgreSQL Database:** Connects to a PostgreSQL database for data storage and querying.
-*   **Ollama LLM:** Uses a local Ollama instance for large language model processing.
-*   **Flask Web Framework:** Provides a web interface for interacting with the application.
-*   **Configuration Management:** Uses environment variables for flexible configuration.
-*   **Comprehensive Logging:** Detailed logging for debugging and monitoring.
-*   **Chat History Persistence:** Maintains chat context across backend restarts by saving conversations to disk.
+### **AI-Powered Chat Interface**
+- **Natural Language to SQL:** Convert plain English questions into SQL queries using Vanna.ai
+- **Real-time Streaming:** Live responses with thinking indicators and progressive content loading
+- **Interactive Charts:** Automatic chart generation using Plotly for data visualization
+- **Chat Session Management:** Persistent chat history with session switching and management
 
-## Project Structure
+### **Modern Architecture**
+- **FastAPI Backend:** High-performance async Python API with automatic OpenAPI documentation
+- **React Frontend:** Modern React 18 application with hooks and functional components
+- **Real-time Communication:** Server-sent events for streaming AI responses
+- **JWT Authentication:** Secure token-based authentication with refresh tokens
+
+### **Database Integration**
+- **Dual Database Setup:** Separate databases for hospital data queries and application data
+- **PostgreSQL Support:** Full PostgreSQL integration with connection pooling
+- **Vector Storage:** ChromaDB for efficient similarity search and context retrieval
+- **Intelligent Embeddings:** Advanced medical record embedding system with section chunking
+
+### **User Experience**
+- **Dark/Light Theme:** Automatic theme switching with system preference detection
+- **Responsive Design:** Mobile-first design optimized for all screen sizes
+- **Multi-language Support:** Framework ready for internationalization
+- **Dashboard Analytics:** Comprehensive statistics and data visualization
+
+## 📁 Project Structure
 
 ```
-.
-├── app/
-│   ├── __init__.py
-│   ├── api/
-│   ├── auth/
-│   ├── core/
-│   ├── models/
-│   └── utils/
-├── config.py
-├── run.py
-├── .env (Example, create your own)
-└── README.md
+AI-Chatbot-for-Hospital/
+├── backend/                           # FastAPI Backend Application
+│   ├── app/
+│   │   ├── api/                      # API route modules
+│   │   │   ├── analysis_routes.py    # Data analysis and chart generation
+│   │   │   ├── chat_routes.py        # Chat session management
+│   │   │   ├── dashboard_routes.py   # Dashboard statistics
+│   │   │   ├── main_routes.py        # Health checks and version info
+│   │   │   ├── search_routes.py      # Patient/doctor/consultation search
+│   │   │   └── sql_routes.py         # SQL generation and execution
+│   │   ├── auth/                     # Authentication system
+│   │   │   ├── routes.py             # Login, logout, token management
+│   │   │   └── security.py           # JWT token handling
+│   │   ├── core/                     # Core business logic
+│   │   │   ├── app_database.py       # Application database service
+│   │   │   ├── database.py           # Vanna setup and configuration
+│   │   │   └── vanna_custom.py       # Custom Vanna implementation
+│   │   ├── middleware/               # Custom middleware
+│   │   │   ├── security.py           # JWT authentication middleware
+│   │   │   └── versioning.py         # API versioning middleware
+│   │   ├── models/                   # Data models and schemas
+│   │   ├── services/                 # Business logic services
+│   │   └── utils/                    # Utility functions and dependencies
+│   ├── config.py                     # Configuration management
+│   ├── main.py                       # FastAPI application entry point
+│   └── requirements.txt              # Python dependencies
+├── frontend/                         # React Frontend Application
+│   ├── src/
+│   │   ├── components/              # React components
+│   │   │   ├── Auth/                # Authentication components
+│   │   │   ├── Chat/                # Chat interface components
+│   │   │   ├── Dashboard/           # Dashboard widgets and charts
+│   │   │   ├── Layout/              # Layout components (Header, Sidebar)
+│   │   │   └── UI/                  # Reusable UI components
+│   │   ├── contexts/                # React contexts (Auth, Chat, Theme)
+│   │   ├── pages/                   # Main page components
+│   │   ├── utils/                   # Frontend utilities
+│   │   └── styles/                  # CSS and styling files
+│   ├── package.json                 # Node.js dependencies
+│   └── tailwind.config.js           # Tailwind CSS configuration
+├── Embeding/                        # Advanced Vector Search System
+│   ├── medical_record_embedder.py   # Core embedding system with chunking
+│   ├── process_hospital_data.py     # Medical record processing
+│   ├── chunked_search.py            # Advanced search with section chunking
+│   └── dataset/                     # Medical records and training data
+├── utils/                           # Shared utilities
+│   └── database_manager.py          # Database management tools
+├── docker-compose.yml               # Container orchestration
+├── pyproject.toml                   # Project configuration and dependencies
+└── README.md                        # Project documentation
 ```
 
-## How it Works
+## 🔧 How it Works
 
-This application enables users to query a PostgreSQL database using natural language. It leverages Vanna.ai, powered by an Ollama LLM and ChromaDB for vector storage, all orchestrated by a Flask backend.
+This application provides an intelligent interface for querying hospital databases using natural language, powered by modern web technologies and AI.
 
-**1. Initialization & Setup:**
-    - The application starts via `run.py`, which initializes the Flask app using `create_app` from `app/__init__.py`.
-    - A crucial step in `create_app` (defined in `app/__init__.py`) involves initializing services, including setting up Vanna by calling `setup_vanna` (from `app.core.database`).
-    - `setup_vanna` (`app/core/database.py`):
-        - Initializes `MyVanna` (from `app.core.vanna_custom.py`), which is a custom class combining Vanna's Ollama LLM interface and ChromaDB vector store capabilities.
-        - Connects `MyVanna` to the PostgreSQL database using credentials sourced from `config.py` (which reads environment variables).
-        - Performs initial training if no existing training data is found in ChromaDB. This involves:
-            - Extracting schema information (table and column names relevant to the application).
-            - Training on predefined DDL (Data Definition Language) statements.
-            - Training on provided documentation (text describing table relationships, column meanings, and business context).
-            - This training data (schema, DDL, docs) is converted into vector embeddings and stored in ChromaDB for efficient similarity searches during query processing.
+### **Architecture Overview**
 
-**2. User Interface & Authentication:**
-    - The main web interface (typically `index.html` and other static assets) is served by `app.api.main_routes.py` (specifically the `/` route).
-    - User authentication (login/logout functionalities) is handled by routes defined in `app.auth.routes.py` (e.g., `/login`, `/logout`).
+The system uses a **FastAPI + React** architecture with real-time communication:
 
-**3. Core Query Workflow (Natural Language to SQL to Results):**
-    - **Asking a Question:**
-        - The user types a question in natural language into the web UI.
-        - The UI sends this question to the `/api/sql/generate_sql` endpoint, managed by `app.api.sql_routes.py`.
-    - **SQL Generation (`MyVanna.generate_interactive_response` in `app.core.vanna_custom.py`):**
-        - This is the core Vanna logic for converting natural language to SQL.
-        - It retrieves relevant context from ChromaDB by performing similarity searches against the user's question. This context includes:
-            - Similar question-SQL pairs previously trained.
-            - DDL statements of tables deemed relevant to the question.
-            - Documentation snippets related to the question.
-        - It also considers the current chat history for multi-turn conversations, allowing follow-up questions.
-        - A detailed prompt is constructed for the Ollama LLM, including the user's question, the retrieved context, and specific instructions for SQL generation and thought processes (e.g., using `<think>` blocks).
-        - The LLM's response is streamed back to the UI via `text/event-stream`. This stream can include:
-            - "Thinking" indicators (processed from `<think>` blocks by `MyVanna` and signaled to the UI).
-            - Conversational chat chunks (if the LLM provides explanations or asks for clarification).
-            - The final generated SQL query.
-        - The user's question and the generated SQL are cached (using a cache mechanism likely involving `app.utils.decorators.requires_cache` and `app.cache` instance).
-    - **Executing SQL:**
-        - The user can choose to run the generated SQL (or a corrected version).
-        - The UI sends the SQL to the `/api/sql/run_sql` endpoint in `app.api.sql_routes.py`.
-        - `MyVanna.run_sql` (a method likely inherited or defined in `vanna.base` and used by `MyVanna`) executes the query against the connected PostgreSQL database.
-            - A `LIMIT` (from `config.MAX_SQL_ROWS`) is automatically added to SELECT queries without one to prevent excessively large result sets.
-        - **Error Handling & Correction:** If the initial SQL execution fails:
-            - `MyVanna.generate_corrected_sql` is invoked. This method sends the original question, the failed SQL, and the database error message to the LLM to attempt a correction.
-            - If a valid corrected SQL is generated and is different from the original, it's executed.
-        - The resulting pandas DataFrame is cached (a sample is cached if the DataFrame exceeds `config.MAX_DF_SIZE_MB` or `config.SAMPLE_DF_SIZE_MB`).
-        - A sample of the DataFrame (e.g., first 10 rows) and metadata (total rows, column names, whether it was sampled) are returned to the UI.
+- **React Frontend** (`http://localhost:3000`) - Modern single-page application
+- **FastAPI Backend** (`http://localhost:8000`) - High-performance async API
+- **Real-time Streaming** - Server-sent events for live AI responses
+- **Dual Database Setup** - Separate PostgreSQL instances for hospital data and app data
 
-**4. Data Analysis and Visualization (via `app.api.analysis_routes.py`):**
-    - **Summaries:**
-        - Users can request a textual summary of the query results (endpoints: `/api/analysis/generate_summary` or `/api/analysis/generate_summary_stream`).
-        - `MyVanna.generate_summary` or `MyVanna.generate_summary_stream` sends the user's question and a sample of the DataFrame to the LLM to generate a concise summary. The streaming endpoint provides real-time updates.
-    - **Charts:**
-        - Users can request a chart visualization of the data (endpoint: `/api/analysis/generate_plotly_figure`).
-        - `MyVanna.should_generate_chart_with_context` uses the LLM to:
-            - Analyze the question, SQL, and DataFrame structure to determine if a chart is appropriate and beneficial.
-            - If yes, it instructs the LLM to generate Python code for a Plotly figure.
-        - `MyVanna.get_plotly_figure` (a Vanna base method) then attempts to create an interactive Plotly figure using the LLM-generated code and the DataFrame.
-        - The Plotly figure (as JSON) is returned to the UI for rendering.
-    - **CSV Download:**
-        - Users can download the query result DataFrame as a CSV file (endpoint: `/api/analysis/download_csv`). Data might be truncated for very large results.
+### **Core Workflow**
 
-**5. Training Management (via `app.api.training_routes.py`):**
-    - The application allows for ongoing improvement of Vanna's knowledge and accuracy:
-        - **Adding Training Data (`/api/train/train`):** Users (likely administrators or through a specific interface) can add new question-SQL pairs, DDL statements, or documentation snippets. `MyVanna.train` processes this data and stores its vector embeddings in ChromaDB.
-        - **Viewing Training Data (`/api/train/get_training_data`):** Retrieves existing training data from Vanna.
-        - **Removing Training Data (`/api/train/remove_training_data`):** Deletes specific training entries by their ID from ChromaDB.
-        - **Generating Sample Questions (`/api/train/generate_questions`):** `MyVanna.generate_questions` asks the LLM to suggest new, relevant questions based on the existing training data (schema, DDLs, docs). This helps discover knowledge gaps and areas for further training.
-    - **Question History & Cache Loading:**
-        - `/api/train/get_question_history`: Retrieves a list of previously asked questions from the application's cache.
-        - `/api/train/load_question`: Allows reloading a complete cached interaction (question, SQL, DataFrame, and potentially a chart figure) by its ID.
+**1. Application Startup**
+- **FastAPI Backend** initializes via `main.py` with lifespan management
+- **Vanna Setup**: Custom `MyVanna` class combines Ollama LLM + ChromaDB vector store
+- **Database Connections**: Connects to both hospital and application PostgreSQL databases
+- **Training Data**: Loads existing ChromaDB embeddings or performs initial training
+- **React Frontend** serves from development server with proxy to backend API
 
-**Key Components & Technologies:**
-    - **Flask:** A Python web framework used for the backend API and potentially serving the static frontend files.
-    - **`MyVanna` (`app.core.vanna_custom.py`):** This is the central custom class that orchestrates most of the AI and database interaction logic. It extends Vanna's base classes and customizes behavior. It integrates:
-        - **Ollama (`vanna.ollama.Ollama`):** An interface to a locally running Large Language Model (e.g., `qwen3:4b` as per `config.py`). The LLM is responsible for all AI-driven tasks: natural language understanding, SQL generation, data summarization, charting decisions, and SQL correction.
-        - **ChromaDB (`vanna.chromadb.ChromaDB_VectorStore`):** A vector database used to store and retrieve training data (DDL, documentation, question-SQL pairs) efficiently using vector similarity searches. This provides the necessary context for the LLM.
-    - **PostgreSQL:** The target relational database that holds the business data being queried.
-    - **Pandas:** A Python library used extensively for data manipulation, especially for handling the results of SQL queries as DataFrames.
-    - **Plotly:** A Python library for generating interactive charts and visualizations.
-    - **Caching:** A server-side caching mechanism (details evident from `app.utils.decorators.requires_cache`, `app.cache`, and various `cache.get/set` calls) is used to store frequently accessed data like questions, generated SQL queries, DataFrames, Plotly figures, and chat history. This improves performance and manages state across requests.
-    - **Configuration (`config.py`):** Manages all application settings, including database connection details, Ollama model URI and parameters, cache settings, and SQL execution limits. It primarily sources these settings from environment variables (loaded via `python-dotenv`).
-    - **Flask Blueprints (`app.api.*`, `app.auth.*`):** Used to organize Flask routes into modular components, making the application structure cleaner (e.g., `sql_bp`, `analysis_bp`, `training_bp`, `auth_bp`).
+**2. User Authentication & Interface**
+- **JWT Authentication**: Secure token-based auth with refresh tokens
+- **React Router**: Client-side routing with protected routes
+- **Theme System**: Dark/light mode with system preference detection
+- **Responsive Design**: Mobile-first layout with Tailwind CSS
 
-This detailed workflow allows the application to provide a responsive, interactive, and intelligent natural language interface to the PostgreSQL database, with capabilities for continuous learning and improvement through the Vanna training mechanisms.
+**3. Natural Language Query Processing**
 
-## Configuration
+When a user asks a question:
 
-The application uses environment variables for configuration. Create a `.env` file in the root directory of the project with the following variables:
+**Frontend (`/pages/Chatbot.jsx`)**:
+- User types question → `ChatInput` component
+- Creates `EventSource` connection to `/api/v1/sql/generate_sql`
+- Streams real-time responses with thinking indicators
+
+**Backend (`/api/sql_routes.py`)**:
+- `generate_sql_api()` endpoint processes the natural language question
+- **Vanna Context Retrieval**: Searches ChromaDB for relevant:
+  - Similar question-SQL pairs
+  - Table schemas (DDL statements)
+  - Documentation snippets
+- **LLM Processing**: Sends enriched prompt to Ollama model
+- **Streaming Response**: Returns SQL + explanations via Server-Sent Events
+
+**4. SQL Execution & Results**
+
+**SQL Execution** (`run_sql_api()`):
+- Validates and executes generated SQL on hospital database
+- Applies automatic `LIMIT` for safety
+- **Error Handling**: Attempts SQL correction on failures
+- Returns results as pandas DataFrame
+
+**Data Visualization**:
+- **Summaries** (`/api/analysis/generate_summary_stream`): LLM creates data insights
+- **Charts** (`/api/analysis/generate_plotly_figure`): Auto-generates Plotly visualizations
+- **Tables**: Responsive data tables with scroll and pagination
+
+**5. Advanced Features**
+
+**Chat Session Management** (`/api/chat/`):
+- Persistent chat sessions with SQLite storage
+- Session switching and history management
+- Message threading and context preservation
+
+**Dashboard Analytics** (`/api/dashboard/`):
+- Real-time hospital statistics
+- Patient demographics and trends
+- Interactive charts and metrics
+
+**Search Capabilities** (`/api/search/`):
+- Advanced patient/doctor/consultation search
+- Vector-based semantic search using embeddings
+- Filtered and paginated results
+
+### **Key Technologies**
+
+- **Backend**: FastAPI, SQLAlchemy, Pandas, Plotly, ChromaDB, Ollama
+- **Frontend**: React 18, React Router, Tailwind CSS, Plotly.js
+- **Database**: PostgreSQL (dual setup), ChromaDB (vector storage)
+- **AI/ML**: Vanna.ai, Ollama LLM, Vector embeddings
+- **Authentication**: JWT tokens, bcrypt password hashing
+- **Real-time**: Server-Sent Events (EventSource)
+
+## ⚙️ Configuration
+
+The application uses environment variables for configuration. Create a `.env` file in the `backend/` directory:
 
 ```env
-# Flask Configuration
+# Flask/FastAPI Configuration
 SECRET_KEY=your_secret_key_here
 DEBUG=True
-USE_RELOADER=True
 
-# Database Configuration
-DB_HOST=localhost
+# Hospital Database Configuration (for SQL queries)
+HOSPITAL_DB_HOST=your-hospital-db-host.com
+HOSPITAL_DB_NAME=postgres
+HOSPITAL_DB_USER=postgres.your_user
+HOSPITAL_DB_PASSWORD=your_hospital_db_password
+HOSPITAL_DB_PORT=5432
+
+# App Database Configuration (for authentication and app data)
+APP_DB_HOST=your-app-db-host.com
+APP_DB_NAME=postgres
+APP_DB_USER=postgres.your_app_user
+APP_DB_PASSWORD=your_app_db_password
+APP_DB_PORT=6543
+
+# Legacy Database Configuration (backward compatibility)
+DB_HOST=your-hospital-db-host.com
 DB_NAME=postgres
-DB_USER=postgres
-DB_PASSWORD=your_db_password
+DB_USER=postgres.your_user
+DB_PASSWORD=your_hospital_db_password
 DB_PORT=5432
 
 # Ollama Configuration
-OLLAMA_MODEL=qwen3:4b
-OLLAMA_HOST=localhost
+OLLAMA_MODEL=sam860/qwen3:4b-Q4_K_XL
+OLLAMA_HOST=127.0.0.1
 OLLAMA_PORT=11434
 
-# Cache Configuration (Optional - defaults are provided in config.py)
-# CACHE_MAX_SIZE=150
-# CACHE_EXPIRATION_SECONDS=7200
-# CACHE_DIR=persistent_cache
+# Cache Configuration (Optional - defaults provided)
+CACHE_MAX_SIZE=150
+CACHE_EXPIRATION_SECONDS=7200
+CACHE_DIR=persistent_cache
 
-# SQL Execution Limits (Optional - defaults are provided in config.py)
-# MAX_SQL_ROWS=1000
-# MAX_DF_SIZE_MB=50
-# SAMPLE_DF_SIZE_MB=10
+# SQL Execution Limits (Optional - defaults provided)
+MAX_SQL_ROWS=1000
+MAX_DF_SIZE_MB=50
+SAMPLE_DF_SIZE_MB=10
 ```
 
-**Note:**
-*   `DB_PASSWORD` is a mandatory environment variable.
-*   Ensure the `DB_PORT` is a valid port number (1-65535).
-*   Chat history is persisted to the directory specified in `CACHE_DIR` (defaults to `persistent_cache`).
+### Important Notes
 
-## How to Run
+- Both `HOSPITAL_DB_PASSWORD` and `APP_DB_PASSWORD` are mandatory
+- The application uses **dual database setup**:
+  - **Hospital DB**: Contains medical/patient data for SQL queries
+  - **App DB**: Contains user accounts, chat sessions, and application data
+- All database ports must be valid (1-65535)
+- Chat history persists in the `CACHE_DIR` directory
 
-1.  **Set up Environment Variables:**
-    Create a `.env` file as described in the Configuration section.
+## 🚀 Quick Start
 
-2.  **Install Dependencies:**
-    (Assuming you have a `requirements.txt` file)
-    ```bash
-    pip install -r requirements.txt
-    ```
+### Prerequisites
 
-3.  **Run the Application:**
-    ```bash
-    python run.py
-    ```
+- **Python 3.11+** for backend
+- **Node.js 16+** for frontend
+- **PostgreSQL** databases (hospital data + app data)
+- **Ollama** running locally with your preferred model
 
-    The application will be accessible at `http://localhost:5000`.
+### Installation & Setup
 
-## Logging
+1. **Clone the Repository**
+   ```bash
+   git clone https://github.com/your-username/AI-Chatbot-for-Hospital.git
+   cd AI-Chatbot-for-Hospital
+   ```
 
-The application generates logs in `app.log` and also outputs logs to the console. Logs include detailed information about application startup, configuration, model inputs/outputs, and any errors.
+2. **Backend Setup**
+   ```bash
+   cd backend
+   
+   # Create virtual environment
+   python -m venv venv
+   source venv/bin/activate  # On Windows: venv\Scripts\activate
+   
+   # Install dependencies
+   pip install -r requirements.txt
+   
+   # Create .env file with your configuration
+   cp .env.example .env  # Edit with your settings
+   ```
 
-- Users can access dashboard statistics through the `/api/dashboard/overview`, `/api/dashboard/patients`, `/api/dashboard/consultations`, `/api/dashboard/diagnoses`, and `/api/dashboard/biometrics` endpoints.
+3. **Frontend Setup**
+   ```bash
+   cd frontend
+   
+   # Install dependencies
+   npm install
+   ```
 
-## Chat History Persistence
+4. **Database Setup**
+   ```bash
+   # Set up your PostgreSQL databases
+   # Create hospital database with your medical data
+   # Create app database for user management
+   
+   # Run database migrations (if needed)
+   cd backend
+   python manage_db.py
+   ```
 
-The application now features persistent chat history that survives backend restarts. When the backend is restarted:
+5. **Start the Application**
 
-1. Chat contexts are automatically saved to disk in JSON format
-2. When returning to a previous conversation, the full chat history is loaded from disk
-3. This ensures the model has the complete context of previous interactions
+   **Backend (Terminal 1):**
+   ```bash
+   cd backend
+   python main.py
+   # or
+   uvicorn main:app --host 0.0.0.0 --port 8000 --reload
+   ```
 
-Key features:
-- Chat history files are stored in the `persistent_cache/chat_history` directory
-- Each conversation has a unique identifier and its own persistence file
-- Files older than 30 days are automatically cleaned up
-- The persistence layer is transparent to the user - everything works seamlessly
+   **Frontend (Terminal 2):**
+   ```bash
+   cd frontend
+   npm start
+   ```
 
-You can configure the persistence directory by setting the `CACHE_DIR` environment variable. 
+6. **Access the Application**
+   - **Frontend**: `http://localhost:3000`
+   - **Backend API**: `http://localhost:8000`
+   - **API Documentation**: `http://localhost:8000/docs`
+
+### Default Demo Accounts
+
+- **Admin**: `admin` / `admin123`
+- **Doctor**: `doctor` / `doctor123`
+- **Nurse**: `nurse` / `nurse123`
+
+## 📊 API Documentation
+
+The FastAPI backend provides comprehensive API documentation:
+
+- **Interactive Docs**: `http://localhost:8000/docs` (Swagger UI)
+- **ReDoc**: `http://localhost:8000/redoc` (Alternative documentation)
+- **OpenAPI Schema**: `http://localhost:8000/openapi.json`
+
+### API Endpoints Overview
+
+**Authentication** (`/api/v1/auth/`):
+- `POST /login` - User authentication
+- `POST /logout` - User logout
+- `GET /me` - Current user info
+- `POST /refresh` - Token refresh
+
+**SQL Generation** (`/api/v1/sql/`):
+- `GET /generate_sql` - Natural language to SQL (streaming)
+- `GET /run_sql` - Execute generated SQL
+
+**Data Analysis** (`/api/v1/analysis/`):
+- `GET /generate_summary_stream` - AI-generated data summaries
+- `GET /generate_plotly_figure` - Interactive chart generation
+
+**Dashboard** (`/api/v1/dashboard/`):
+- `GET /overview` - System statistics
+- `GET /patients` - Patient demographics
+- `GET /consultations` - Consultation metrics
+
+**Chat Sessions** (`/api/v1/chat/`):
+- `POST /sessions` - Create chat session
+- `GET /sessions` - List user sessions
+- `GET /sessions/{id}` - Get session details
+- `POST /sessions/{id}/messages` - Add message to session
+
+## 🔒 Security Features
+
+- **JWT Authentication**: Secure token-based authentication with automatic refresh
+- **Password Hashing**: Bcrypt encryption for user passwords
+- **SQL Injection Protection**: Parameterized queries and input validation
+- **CORS Configuration**: Configurable cross-origin resource sharing
+- **Rate Limiting**: Built-in FastAPI rate limiting capabilities
+- **Environment Variables**: Sensitive data stored in environment variables
+
+## 📝 Logging & Monitoring
+
+The application provides comprehensive logging:
+
+- **Application Logs**: Stored in `backend/app.log`
+- **Console Output**: Real-time logs in terminal
+- **Request Logging**: Automatic API request/response logging
+- **Error Tracking**: Detailed error messages and stack traces
+- **Performance Monitoring**: Request timing and processing metrics
+
+## 🧩 Advanced Features
+
+### Vector Search & Embeddings
+
+The `Embeding/` module provides advanced medical record search:
+
+- **Intelligent Content Extraction**: Removes redundant administrative data
+- **Section Chunking**: Breaks medical records into focused sections
+- **Medical Specialty Classification**: Automatic categorization by specialty
+- **Qdrant Integration**: Fast vector similarity search
+- **Multilingual Support**: Multiple embedding models available
+
+### Chat Session Management
+
+- **Persistent Sessions**: SQLite storage for chat history
+- **Session Switching**: Seamless switching between conversations
+- **Context Preservation**: Maintains conversation context across sessions
+- **Search & Organization**: Find and organize previous conversations
+
+### Dashboard Analytics
+
+- **Real-time Statistics**: Live hospital metrics and KPIs
+- **Interactive Charts**: Plotly.js visualizations with theme support
+- **Data Export**: CSV download capabilities
+- **Responsive Design**: Mobile-optimized dashboard layout
+
+## 🛠️ Development
+
+### Project Technologies
+
+**Backend Stack**:
+- **FastAPI**: Modern Python web framework
+- **SQLAlchemy**: Database ORM
+- **Pandas**: Data manipulation
+- **ChromaDB**: Vector database
+- **Ollama**: Local LLM integration
+- **Plotly**: Chart generation
+
+**Frontend Stack**:
+- **React 18**: Modern component-based UI
+- **React Router**: Client-side routing
+- **Tailwind CSS**: Utility-first styling
+- **Context API**: State management
+- **Plotly.js**: Interactive charts
+
+### Development Commands
+
+**Backend Development**:
+```bash
+cd backend
+
+# Run with auto-reload
+uvicorn main:app --reload
+
+# Run tests
+pytest
+
+# Database migrations
+python manage_db.py
+```
+
+**Frontend Development**:
+```bash
+cd frontend
+
+# Development server
+npm start
+
+# Build for production
+npm run build
+
+# Run tests
+npm test
+```
