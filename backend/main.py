@@ -12,7 +12,7 @@ import traceback
 from datetime import datetime
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, Request, HTTPException
 from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.trustedhost import TrustedHostMiddleware
@@ -185,9 +185,32 @@ async def add_process_time_header(request: Request, call_next):
     logger.info(f"Request to {request.url.path} took {process_time:.2f}s")
     return response
 
-# Global exception handler
+# HTTPException handler to ensure proper JSON format
+@app.exception_handler(HTTPException)
+async def http_exception_handler(request: Request, exc: HTTPException):
+    logger.error(f"HTTPException: {exc.status_code} - {exc.detail}")
+
+    # If detail is already a dict, return it as-is
+    if isinstance(exc.detail, dict):
+        return JSONResponse(
+            status_code=exc.status_code,
+            content=exc.detail
+        )
+
+    # If detail is a string, wrap it in our standard format
+    return JSONResponse(
+        status_code=exc.status_code,
+        content={"type": "error", "error": str(exc.detail)}
+    )
+
+# Global exception handler - only catch non-HTTP exceptions
 @app.exception_handler(Exception)
 async def global_exception_handler(request: Request, exc: Exception):
+    # Don't catch HTTPExceptions - they're handled above
+    from fastapi import HTTPException
+    if isinstance(exc, HTTPException):
+        raise exc
+
     logger.error(f"Unhandled exception: {str(exc)}\n{traceback.format_exc()}")
     return JSONResponse(
         status_code=500,

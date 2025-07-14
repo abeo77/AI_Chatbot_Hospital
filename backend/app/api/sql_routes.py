@@ -153,7 +153,7 @@ async def run_sql_api(
                 error_msg=str(e_run_sql)
             )
 
-            if corrected_sql_or_explanation.strip().startswith("ErrorExplanation:"):
+            if corrected_sql_or_explanation and isinstance(corrected_sql_or_explanation, str) and corrected_sql_or_explanation.strip().startswith("ErrorExplanation:"):
                 explanation = corrected_sql_or_explanation.replace("ErrorExplanation:", "").strip()
                 raise HTTPException(
                     status_code=500,
@@ -168,7 +168,7 @@ async def run_sql_api(
             
             corrected_sql = corrected_sql_or_explanation
 
-            if corrected_sql and corrected_sql.lower().strip() != sql.lower().strip() and vn.is_sql_valid(corrected_sql):
+            if corrected_sql and isinstance(corrected_sql, str) and corrected_sql.strip() and corrected_sql.lower().strip() != sql.lower().strip() and vn.is_sql_valid(corrected_sql):
                 sql_to_attempt_corrected = corrected_sql
                 if 'LIMIT' not in sql_to_attempt_corrected.upper():
                     parsed_corrected = sqlparse.parse(sql_to_attempt_corrected)
@@ -240,6 +240,9 @@ async def run_sql_api(
                     }
                 )
 
+        except HTTPException as http_exc:
+            # Re-raise HTTPExceptions from the correction process (they contain proper error details)
+            raise http_exc
         except Exception as e_correction_generation:
             raise HTTPException(
                 status_code=500,
