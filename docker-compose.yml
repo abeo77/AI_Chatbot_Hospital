@@ -1,4 +1,13 @@
 services:
+  ollama:
+    image: ollama/ollama:latest
+    container_name: ollama
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama-data:/root/.ollama
+    restart: unless-stopped
+    
   hospital-db:
     image: postgres:15-alpine
     container_name: hospital-db
@@ -58,6 +67,7 @@ services:
     depends_on:
       - hospital-db
       - app-db
+      - ollama
     ports:
       - "8000:8000"
     restart: unless-stopped
@@ -76,3 +86,4 @@ services:
 volumes:
   hospital-db-data:
   app-db-data:
+  ollama-data:
