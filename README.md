@@ -70,11 +70,6 @@ AI-Chatbot-for-Hospital/
 │   │   └── styles/                  # CSS and styling files
 │   ├── package.json                 # Node.js dependencies
 │   └── tailwind.config.js           # Tailwind CSS configuration
-├── Embeding/                        # Advanced Vector Search System
-│   ├── medical_record_embedder.py   # Core embedding system with chunking
-│   ├── process_hospital_data.py     # Medical record processing
-│   ├── chunked_search.py            # Advanced search with section chunking
-│   └── dataset/                     # Medical records and training data
 ├── utils/                           # Shared utilities
 │   └── database_manager.py          # Database management tools
 ├── docker-compose.yml               # Container orchestration
@@ -445,16 +440,6 @@ Original SQL Fails → Auto-Correction Attempt → Success/Failure Response
                                             ↓
                   If Correction Fails → Detailed Error Report with Context
 ```
-
-### Vector Search & Embeddings
-
-The `Embeding/` module provides advanced medical record search:
-
-- **Intelligent Content Extraction**: Removes redundant administrative data
-- **Section Chunking**: Breaks medical records into focused sections
-- **Medical Specialty Classification**: Automatic categorization by specialty
-- **Qdrant Integration**: Fast vector similarity search
-- **Multilingual Support**: Multiple embedding models available
 
 ### Chat Session Management
 
