@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from 'react';
+import PropTypes from 'prop-types';
 import { useTheme } from '../../contexts/ThemeContext';
 import { useTranslation } from 'react-i18next';
 
@@ -263,6 +264,14 @@ const Chart = ({ data }) => {
       </div>
     </div>
   );
+};
+
+
+Chart.propTypes = {
+  data: PropTypes.oneOfType([
+    PropTypes.object,
+    PropTypes.string
+  ])
 };
 
 export default Chart;

@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import React, { useState } from 'react';
+import PropTypes from 'prop-types';
 import { useTranslation } from 'react-i18next';
 import DataTable from './DataTable';
 import Chart from './Chart';
@@ -489,6 +490,11 @@ const ChatMessage = ({ message }) => {
       </div>
     </div>
   );
+};
+
+
+ChatMessage.propTypes = {
+  message: PropTypes.object.isRequired
 };
 
 export default ChatMessage;

@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import PropTypes from 'prop-types';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '../../contexts/ThemeContext';
@@ -265,6 +266,17 @@ const Modal = ({
   );
 
   return createPortal(modalContent, document.body);
+};
+
+
+Modal.propTypes = {
+  isOpen: PropTypes.bool.isRequired,
+  onClose: PropTypes.func.isRequired,
+  children: PropTypes.node,
+  title: PropTypes.string,
+  originPosition: PropTypes.object,
+  originElement: PropTypes.object,
+  size: PropTypes.oneOf(['small', 'medium', 'large'])
 };
 
 export default Modal;

@@ -1,4 +1,5 @@
 import React, { useState, useRef } from 'react';
+import PropTypes from 'prop-types';
 import { useTranslation } from 'react-i18next';
 
 const ChatInput = ({ onSendMessage, disabled, placeholder }) => {
@@ -81,6 +82,13 @@ const ChatInput = ({ onSendMessage, disabled, placeholder }) => {
       </button>
     </div>
   );
+};
+
+
+ChatInput.propTypes = {
+  onSendMessage: PropTypes.func.isRequired,
+  disabled: PropTypes.bool,
+  placeholder: PropTypes.string
 };
 
 export default ChatInput;
