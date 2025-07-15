@@ -77,25 +77,32 @@ const Settings = () => {
     }
   };
 
+  // Only update the changed field to avoid replacing the whole object
   const updateSetting = (category, key, value) => {
-    setSettings(prev => ({
-      ...prev,
-      [category]: {
-        ...prev[category],
-        [key]: value
-      }
-    }));
+    setSettings(prev => {
+      if (prev[category][key] === value) return prev;
+      return {
+        ...prev,
+        [category]: {
+          ...prev[category],
+          [key]: value
+        }
+      };
+    });
   };
 
-  const SettingSection = ({ title, icon, children }) => (
-    <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-6 mb-6">
-      <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100 flex items-center mb-4">
-        <i className={`${icon} mr-3 text-blue-600 dark:text-blue-400`}></i>
-        {title}
-      </h3>
-      {children}
-    </div>
-  );
+  // Memoize SettingSection to prevent unnecessary remounts
+  const SettingSection = React.memo(function SettingSection({ title, icon, children }) {
+    return (
+      <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-6 mb-6">
+        <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100 flex items-center mb-4">
+          <i className={`${icon} mr-3 text-blue-600 dark:text-blue-400`}></i>
+          {title}
+        </h3>
+        {children}
+      </div>
+    );
+  });
 
   SettingSection.propTypes = {
     title: PropTypes.node.isRequired,
@@ -137,6 +144,125 @@ const Settings = () => {
     label: PropTypes.node.isRequired,
     description: PropTypes.node
   };
+
+
+  // Change Password Form as a memoized component to isolate state
+  const ChangePasswordForm = React.memo(function ChangePasswordForm() {
+    const [pwForm, setPwForm] = useState({ current: '', new: '', confirm: '' });
+    const [pwLoading, setPwLoading] = useState(false);
+    const [pwMessage, setPwMessage] = useState('');
+    const { t } = useTranslation();
+    // Debug: log on every render
+    console.log('ChangePasswordForm rendered');
+
+    const handlePwChange = (e) => {
+      const { name, value } = e.target;
+      setPwForm((prev) => ({ ...prev, [name]: value }));
+    };
+
+    const handleChangePassword = async (e) => {
+      e.preventDefault();
+      setPwMessage('');
+      if (!pwForm.current || !pwForm.new || !pwForm.confirm) {
+        setPwMessage(t('settings.pwRequired', { defaultValue: 'All fields are required.' }));
+        return;
+      }
+      if (pwForm.new !== pwForm.confirm) {
+        setPwMessage(t('settings.pwNoMatch', { defaultValue: 'New passwords do not match.' }));
+        return;
+      }
+      setPwLoading(true);
+      try {
+        // Placeholder: update endpoint when backend is ready
+        const response = await authFetch('/api/auth/change_password', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            current_password: pwForm.current,
+            new_password: pwForm.new,
+            confirm_new_password: pwForm.confirm
+          })
+        });
+        if (response.ok) {
+          setPwMessage(t('settings.pwSuccess', { defaultValue: 'Password changed successfully.' }));
+          setPwForm({ current: '', new: '', confirm: '' });
+        } else {
+          const data = await response.json().catch(() => ({}));
+          setPwMessage(data?.message || t('settings.pwFailed', { defaultValue: 'Failed to change password.' }));
+        }
+      } catch (err) {
+        setPwMessage(t('settings.pwNetwork', { defaultValue: 'Network error. Please try again.' }));
+      } finally {
+        setPwLoading(false);
+      }
+    };
+
+    return (
+      <form onSubmit={handleChangePassword} className="space-y-3">
+        <div>
+          <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+            {t('settings.currentPassword', { defaultValue: 'Current Password' })}
+          </label>
+          <input
+            type="password"
+            name="current"
+            value={pwForm.current}
+            onChange={handlePwChange}
+            className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-gray-100"
+            autoComplete="current-password"
+            required
+          />
+        </div>
+        <div>
+          <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+            {t('settings.newPassword', { defaultValue: 'New Password' })}
+          </label>
+          <input
+            type="password"
+            name="new"
+            value={pwForm.new}
+            onChange={handlePwChange}
+            className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-gray-100"
+            autoComplete="new-password"
+            required
+          />
+        </div>
+        <div>
+          <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+            {t('settings.confirmNewPassword', { defaultValue: 'Confirm New Password' })}
+          </label>
+          <input
+            type="password"
+            name="confirm"
+            value={pwForm.confirm}
+            onChange={handlePwChange}
+            className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-gray-100"
+            autoComplete="new-password"
+            required
+          />
+        </div>
+        {pwMessage && (
+          <div className={`text-sm rounded px-2 py-1 ${pwMessage.includes(t('settings.pwSuccess', { defaultValue: 'Password changed successfully.' })) ? 'bg-green-100 dark:bg-green-900 text-green-700 dark:text-green-300' : 'bg-red-100 dark:bg-red-900 text-red-700 dark:text-red-300'}`}>
+            {pwMessage}
+          </div>
+        )}
+        <button
+          type="submit"
+          className="w-full flex items-center justify-center px-4 py-2 bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400 text-white rounded-md transition-colors"
+          disabled={pwLoading}
+        >
+          {pwLoading ? (
+            <i className="fas fa-spinner animate-spin mr-2"></i>
+          ) : (
+            <i className="fas fa-key mr-2"></i>
+          )}
+          {pwLoading
+            ? t('settings.pwChanging', { defaultValue: 'Changing...' })
+            : t('settings.pwChangeButton', { defaultValue: 'Change Password' })}
+        </button>
+      </form>
+    );
+  });
 
   return (
     <div className="p-8">
@@ -215,6 +341,14 @@ const Settings = () => {
                   className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-gray-100"
                   aria-label={t('settings.role', { defaultValue: 'Role' })}
                 />
+              </div>
+              {/* Change Password Section */}
+              <div className="pt-6 border-t border-gray-200 dark:border-gray-700 mt-6">
+                <h4 className="text-md font-semibold text-gray-900 dark:text-gray-100 mb-3 flex items-center">
+                  <i className="fas fa-key mr-2 text-blue-600 dark:text-blue-400"></i>
+                  {t('settings.changePassword', { defaultValue: 'Change Password' })}
+                </h4>
+                <ChangePasswordForm />
               </div>
             </div>
           </SettingSection>
