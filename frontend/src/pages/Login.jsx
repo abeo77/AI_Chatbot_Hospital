@@ -139,9 +139,11 @@ const Login = () => {
               {t('login.demoAccounts.title', { defaultValue: 'Demo Accounts' })}
             </h3>
             <div className="text-xs text-gray-600 dark:text-gray-400 space-y-1">
-              <div><strong>{t('login.demoAccounts.admin', { defaultValue: 'Admin' })}:</strong> admin / admin123</div>
-              <div><strong>{t('login.demoAccounts.doctor', { defaultValue: 'Doctor' })}:</strong> doctor / doctor123</div>
-              <div><strong>{t('login.demoAccounts.nurse', { defaultValue: 'Nurse' })}:</strong> nurse / nurse123</div>
+              <div><strong>{t('login.demoAccounts.admin', { defaultValue: 'Admin User' })}:</strong> admin / admin123</div>
+              <div><strong>{t('login.demoAccounts.doctor1', { defaultValue: 'David Bertrand' })}:</strong> bertrandd1 / doctor123</div>
+              <div><strong>{t('login.demoAccounts.doctor2', { defaultValue: 'Yann Le Gall' })}:</strong> legally1 / doctor123</div>
+              <div><strong>{t('login.demoAccounts.doctor3', { defaultValue: 'Elena Lopez' })}:</strong> lopeze1 / doctor123</div>
+              <div><strong>{t('login.demoAccounts.doctor4', { defaultValue: 'Camille Petit' })}:</strong> petitc1 / doctor123</div>
             </div>
           </div>
         </div>
