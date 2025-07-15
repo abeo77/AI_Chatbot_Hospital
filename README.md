@@ -20,7 +20,6 @@ A modern AI-powered hospital management system with natural language SQL queries
 - **Dual Database Setup:** Separate databases for hospital data queries and application data
 - **PostgreSQL Support:** Full PostgreSQL integration with connection pooling
 - **Vector Storage:** ChromaDB for efficient similarity search and context retrieval
-- **Intelligent Embeddings:** Advanced medical record embedding system with section chunking
 
 ### **User Experience**
 - **Dark/Light Theme:** Automatic theme switching with system preference detection
@@ -71,11 +70,6 @@ AI-Chatbot-for-Hospital/
 │   │   └── styles/                  # CSS and styling files
 │   ├── package.json                 # Node.js dependencies
 │   └── tailwind.config.js           # Tailwind CSS configuration
-├── Embeding/                        # Advanced Vector Search System
-│   ├── medical_record_embedder.py   # Core embedding system with chunking
-│   ├── process_hospital_data.py     # Medical record processing
-│   ├── chunked_search.py            # Advanced search with section chunking
-│   └── dataset/                     # Medical records and training data
 ├── utils/                           # Shared utilities
 │   └── database_manager.py          # Database management tools
 ├── docker-compose.yml               # Container orchestration
@@ -446,16 +440,6 @@ Original SQL Fails → Auto-Correction Attempt → Success/Failure Response
                                             ↓
                   If Correction Fails → Detailed Error Report with Context
 ```
-
-### Vector Search & Embeddings
-
-The `Embeding/` module provides advanced medical record search:
-
-- **Intelligent Content Extraction**: Removes redundant administrative data
-- **Section Chunking**: Breaks medical records into focused sections
-- **Medical Specialty Classification**: Automatic categorization by specialty
-- **Qdrant Integration**: Fast vector similarity search
-- **Multilingual Support**: Multiple embedding models available
 
 ### Chat Session Management
 
