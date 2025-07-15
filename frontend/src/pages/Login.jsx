@@ -134,8 +134,10 @@ const Login = () => {
             </h3>
             <div className="text-xs text-gray-600 dark:text-gray-400 space-y-1">
               <div><strong>Admin:</strong> admin / admin123</div>
-              <div><strong>Doctor:</strong> doctor / doctor123</div>
-              <div><strong>Nurse:</strong> nurse / nurse123</div>
+              <div><strong>Dr. Bertrand:</strong> bertrandd1 / doctor123</div>
+              <div><strong>Dr. Le Gall:</strong> legally1 / doctor123</div>
+              <div><strong>Dr. Lopez:</strong> lopeze1 / doctor123</div>
+              <div><strong>Dr. Petit:</strong> petitc1 / doctor123</div>
             </div>
           </div>
         </div>

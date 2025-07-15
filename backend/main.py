@@ -172,12 +172,8 @@ app.add_middleware(
 
 app.add_middleware(TrustedHostMiddleware, allowed_hosts=["*"])
 
-# Add JWT Authentication Middleware
-from app.middleware.security import JWTAuthMiddleware
-app.add_middleware(JWTAuthMiddleware)
-
 # Add API versioning middleware
-app.add_middleware(APIVersionMiddleware, api_version="1.0.0")
+app.add_middleware(APIVersionMiddleware, api_version="2.0.0")
 
 # Request/Response middleware for performance monitoring
 @app.middleware("http")

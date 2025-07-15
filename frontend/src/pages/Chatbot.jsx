@@ -432,12 +432,13 @@ const Chatbot = () => {
     }, 3000); // After 3 seconds, assume correction is happening
 
     try {
-      const response = await authFetch(`/api/v1/sql/run_sql?id=${vannaId}`);
+      const response = await fetch(`/api/v1/sql/run_sql?id=${vannaId}`);
 
       // Check if response is ok or if it's an error response with JSON
       if (!response.ok && response.status !== 500) {
         throw new Error(`HTTP ${response.status}: ${response.statusText}`);
       }
+
       const data = await response.json();
 
       // Clear the correction timer since we got a response
@@ -663,7 +664,7 @@ const Chatbot = () => {
     });
 
     try {
-      const response = await authFetch(`/api/v1/analysis/generate_plotly_figure?id=${vannaId}`);
+      const response = await fetch(`/api/v1/analysis/generate_plotly_figure?id=${vannaId}`);
       const data = await response.json();
 
       // Remove loading message
