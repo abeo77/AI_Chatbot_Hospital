@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import LoadingSpinner from '../components/UI/LoadingSpinner';
 import authFetch from '../utils/authFetch';
 import PatientDetailsModal from '../components/Modals/PatientDetailsModal';
@@ -6,6 +7,7 @@ import ConsultationDetailsModal from '../components/Modals/ConsultationDetailsMo
 import DoctorDetailsModal from '../components/Modals/DoctorDetailsModal';
 
 const ConsultationSearch = () => {
+  const { t } = useTranslation();
   const [searchQuery, setSearchQuery] = useState('');
   const [searchType, setSearchType] = useState('patient_name');
   const [dateFrom, setDateFrom] = useState('');
@@ -24,13 +26,13 @@ const ConsultationSearch = () => {
   const handleSearch = async (e) => {
     e.preventDefault();
     
-    if (!searchQuery.trim() && searchType !== 'date_range') {
-      setError('Please enter a search term');
+        if (!searchQuery.trim() && searchType !== 'date_range') {
+            setError(t('consultationSearch.errors.enterSearchTerm', { defaultValue: 'Please enter a search term' }));
       return;
     }
 
     if (searchType === 'date_range' && (!dateFrom || !dateTo)) {
-      setError('Please select both start and end dates');
+            setError(t('consultationSearch.errors.selectDates', { defaultValue: 'Please select both start and end dates' }));
       return;
     }
 
@@ -64,7 +66,7 @@ const ConsultationSearch = () => {
       }
     } catch (error) {
       console.error('Search error:', error);
-      setError('Network error. Please check your connection and try again.');
+            setError(t('errors.network', { defaultValue: 'Network error. Please check your connection and try again.' }));
       setResults([]);
     } finally {
       setLoading(false);
@@ -125,7 +127,7 @@ const ConsultationSearch = () => {
       setSelectedDoctorId(consultation.doctor_id);
       setShowDoctorDetails(true);
     } else {
-      console.log('Doctor ID not available in consultation data');
+            console.log(t('consultationSearch.errors.doctorIdNotAvailable', { defaultValue: 'Doctor ID not available in consultation data' }));
     }
   };
 
@@ -165,10 +167,10 @@ const ConsultationSearch = () => {
       <div className="mb-8">
         <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100 mb-2">
           <i className="fas fa-stethoscope text-green-600 dark:text-green-400 mr-3"></i>
-          Consultation Search
+          {t('consultationSearch.title', { defaultValue: 'Consultation Search' })}
         </h1>
         <p className="text-base text-gray-600 dark:text-gray-400">
-          Search for consultations by patient, doctor, date, or specialty
+          {t('consultationSearch.subtitle', { defaultValue: 'Search for consultations by patient, doctor, date, or specialty' })}
         </p>
       </div>
 
@@ -179,7 +181,7 @@ const ConsultationSearch = () => {
             {/* Search Type */}
             <div>
               <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                Search By
+                    {t('consultationSearch.form.searchBy', { defaultValue: 'Search By' })}
               </label>
               <select
                 value={searchType}
@@ -199,13 +201,13 @@ const ConsultationSearch = () => {
             {searchType !== 'date_range' && (
               <div>
                 <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                  Search Term
+                    {t('consultationSearch.form.searchTerm', { defaultValue: 'Search Term' })}
                 </label>
                 <input
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder={`Enter ${searchType.replace('_', ' ')}...`}
+                    placeholder={t('consultationSearch.form.searchTermPlaceholder', { defaultValue: `Enter ${searchType.replace('_', ' ')}...` })}
                   className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100"
                 />
               </div>
@@ -216,7 +218,7 @@ const ConsultationSearch = () => {
               <>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                    From Date
+                    {t('consultationSearch.form.fromDate', { defaultValue: 'From Date' })}
                   </label>
                   <input
                     type="date"
@@ -227,7 +229,7 @@ const ConsultationSearch = () => {
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                    To Date
+                    {t('consultationSearch.form.toDate', { defaultValue: 'To Date' })}
                   </label>
                   <input
                     type="date"
@@ -250,12 +252,12 @@ const ConsultationSearch = () => {
               {loading ? (
                 <>
                   <i className="fas fa-spinner fa-spin mr-2"></i>
-                  Searching...
+                            {t('consultationSearch.form.searching', { defaultValue: 'Searching...' })}
                 </>
               ) : (
                 <>
                   <i className="fas fa-search mr-2"></i>
-                  Search Consultations
+                            {t('consultationSearch.form.searchButton', { defaultValue: 'Search Consultations' })}
                 </>
               )}
             </button>
@@ -285,10 +287,10 @@ const ConsultationSearch = () => {
         <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700">
           <div className="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
             <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100">
-              Search Results
+              {t('consultationSearch.results.title', { defaultValue: 'Search Results' })}
               {results.length > 0 && (
                 <span className="ml-2 text-sm font-normal text-gray-500 dark:text-gray-400">
-                  ({results.length} consultation{results.length !== 1 ? 's' : ''} found)
+                  {t('consultationSearch.results.count', { count: results.length, defaultValue: '({{count}} consultation found)', defaultValue_other: '({{count}} consultations found)' })}
                 </span>
               )}
             </h3>
@@ -297,9 +299,9 @@ const ConsultationSearch = () => {
           {results.length === 0 ? (
             <div className="p-8 text-center">
               <i className="fas fa-search text-4xl text-gray-400 mb-4"></i>
-              <p className="text-lg text-gray-500 dark:text-gray-400 mb-2">No consultations found</p>
+                <p className="text-lg text-gray-500 dark:text-gray-400 mb-2">{t('consultationSearch.results.noResults', { defaultValue: 'No consultations found' })}</p>
               <p className="text-sm text-gray-400 dark:text-gray-500">
-                Try adjusting your search criteria or search terms
+                  {t('consultationSearch.results.noResultsHint', { defaultValue: 'Try adjusting your search criteria or search terms' })}
               </p>
             </div>
           ) : (
@@ -308,22 +310,22 @@ const ConsultationSearch = () => {
                 <thead className="bg-gray-50 dark:bg-gray-700">
                   <tr>
                     <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
-                      Consultation ID
+                      {t('consultationSearch.table.consultationId', { defaultValue: 'Consultation ID' })}
                     </th>
                     <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
-                      Patient
+                      {t('consultationSearch.table.patient', { defaultValue: 'Patient' })}
                     </th>
                     <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
-                      Doctor
+                      {t('consultationSearch.table.doctor', { defaultValue: 'Doctor' })}
                     </th>
                     <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
-                      Date & Time
+                      {t('consultationSearch.table.dateTime', { defaultValue: 'Date & Time' })}
                     </th>
                     <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
-                      Specialty
+                      {t('consultationSearch.table.specialty', { defaultValue: 'Specialty' })}
                     </th>
                     <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
-                      Diagnosis
+                      {t('consultationSearch.table.diagnosis', { defaultValue: 'Diagnosis' })}
                     </th>
                   </tr>
                 </thead>

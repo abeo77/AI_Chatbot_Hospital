@@ -1,10 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import ChatMessage from '../components/Chat/ChatMessage';
 import ChatInput from '../components/Chat/ChatInput';
 import ChatHistorySidebar from '../components/Chat/ChatHistorySidebar';
 import { useChat } from '../contexts/ChatContext';
 
 const Chatbot = () => {
+  const { t } = useTranslation();
   const {
     messages,
     currentVannaId,
@@ -396,7 +398,7 @@ const Chatbot = () => {
         currentEventSourceRef.current = null;
         
         updateLastMessage({
-          content: 'Error: Connection lost. Please try again.',
+          content: t('chatbot.error.connectionLost', { defaultValue: 'Error: Connection lost. Please try again.' }),
           isError: true,
           isLoading: false,
           isThinking: false
@@ -408,7 +410,7 @@ const Chatbot = () => {
     } catch (error) {
       console.error('Send message error:', error);
       updateLastMessage({
-        content: 'Error: Failed to send message. Please try again.',
+        content: t('chatbot.error.failedToSend', { defaultValue: 'Error: Failed to send message. Please try again.' }),
         isError: true,
         isLoading: false,
         isThinking: false
@@ -421,13 +423,13 @@ const Chatbot = () => {
     // Add execution status message
     const executionMessage = addMessage('', 'bot', {
       isLoading: true,
-      executionStatus: 'Executing SQL query...'
+      executionStatus: t('chatbot.status.executingSql', { defaultValue: 'Executing SQL query...' })
     });
 
     // Set up a timer to update status if SQL execution takes too long (likely correction attempt)
     const correctionTimer = setTimeout(() => {
       updateMessage(executionMessage.id, {
-        executionStatus: '⚠️ Original SQL failed - Attempting automatic correction...'
+        executionStatus: t('chatbot.status.sqlCorrection', { defaultValue: '⚠️ Original SQL failed - Attempting automatic correction...' })
       });
     }, 3000); // After 3 seconds, assume correction is happening
 
@@ -458,39 +460,61 @@ const Chatbot = () => {
 
         // Handle SQL execution errors with detailed feedback
         if (errorData.llm_explanation) {
-          addMessage(`SQL Execution Failed: ${errorData.llm_explanation}`, 'bot', {
-            isError: true,
-            failedSql: errorData.failed_sql || sqlQuery,
-            sqlTimestamp: new Date().toLocaleTimeString()
-          });
+          addMessage(
+            t('chatbot.error.sqlExecutionFailedWithReason', {
+              defaultValue: 'SQL Execution Failed: {{reason}}',
+              reason: errorData.llm_explanation
+            }),
+            'bot', {
+              isError: true,
+              failedSql: errorData.failed_sql || sqlQuery,
+              sqlTimestamp: new Date().toLocaleTimeString()
+            }
+          );
         } else if (errorData.attempted_corrected_sql) {
           // Show that original SQL failed and correction was attempted but also failed
-          addMessage(`❌ Original SQL failed - Attempted automatic correction also failed`, 'bot', {
-            isError: true,
-            failedSql: errorData.failed_sql,
-            correctedSqlInfo: {
-              originalSql: errorData.failed_sql,
-              correctedSql: errorData.attempted_corrected_sql,
-              bothFailed: true
-            },
-            sqlTimestamp: new Date().toLocaleTimeString(),
-            content: `Error Details:\n- Initial SQL Error: ${errorData.error}\n- Correction attempt also failed`
-          });
+          addMessage(
+            t('chatbot.error.sqlCorrectionBothFailed', { defaultValue: '❌ Original SQL failed - Attempted automatic correction also failed' }),
+            'bot', {
+              isError: true,
+              failedSql: errorData.failed_sql,
+              correctedSqlInfo: {
+                originalSql: errorData.failed_sql,
+                correctedSql: errorData.attempted_corrected_sql,
+                bothFailed: true
+              },
+              sqlTimestamp: new Date().toLocaleTimeString(),
+              content: t('chatbot.error.sqlCorrectionBothFailedDetails', {
+                defaultValue: 'Error Details:\n- Initial SQL Error: {{error}}\n- Correction attempt also failed',
+                error: errorData.error
+              })
+            }
+          );
         } else if (errorData.llm_correction_output) {
           // Show that original SQL failed and correction was attempted but wasn't valid
-          addMessage(`❌ Original SQL failed - Automatic correction was not valid`, 'bot', {
-            isError: true,
-            failedSql: errorData.failed_sql,
-            sqlTimestamp: new Date().toLocaleTimeString(),
-            content: `Error Details:\n- Initial SQL Error: ${errorData.error}\n- LLM provided invalid correction: ${errorData.llm_correction_output}`
-          });
+          addMessage(
+            t('chatbot.error.sqlCorrectionInvalid', { defaultValue: '❌ Original SQL failed - Automatic correction was not valid' }),
+            'bot', {
+              isError: true,
+              failedSql: errorData.failed_sql,
+              sqlTimestamp: new Date().toLocaleTimeString(),
+              content: t('chatbot.error.sqlCorrectionInvalidDetails', {
+                defaultValue: 'Error Details:\n- Initial SQL Error: {{error}}\n- LLM provided invalid correction: {{correction}}',
+                error: errorData.error,
+                correction: errorData.llm_correction_output
+              })
+            }
+          );
         } else {
-          addMessage(`SQL Execution Failed: ${errorData.error || data.error}`, 'bot', {
-            isError: true,
-            failedSql: errorData.failed_sql || data.failed_sql || sqlQuery,
-            sqlTimestamp: new Date().toLocaleTimeString(),
-            content: `The SQL query could not be executed. Please try rephrasing your question.`
-          });
+          addMessage(
+            t('chatbot.error.sqlExecutionFailed', { defaultValue: 'SQL Execution Failed: {{error}}', error: errorData.error || data.error }),
+            'bot', {
+              isError: true,
+              failedSql: errorData.failed_sql || data.failed_sql || sqlQuery,
+              sqlTimestamp: new Date().toLocaleTimeString(),
+              content: t('chatbot.error.sqlExecutionFailedGeneric', { defaultValue: 'The SQL query could not be executed. Please try rephrasing your question.' })
+            }
+          );
         }
         setIsProcessing(false);
         return;
@@ -509,22 +533,28 @@ const Chatbot = () => {
           },
           sqlTimestamp: new Date().toLocaleTimeString()
         });
-        addMessage("✅ Original SQL failed - Automatic correction was successful and executed.", 'bot', {
-          sqlTimestamp: new Date().toLocaleTimeString()
-        });
+        addMessage(
+          t('chatbot.status.sqlCorrectionSuccess', { defaultValue: '✅ Original SQL failed - Automatic correction was successful and executed.' }),
+          'bot', {
+            sqlTimestamp: new Date().toLocaleTimeString()
+          }
+        );
       }
 
       if (dfRecords.length > 0) {
         // Add table results
-        addMessage('Data retrieved:', 'bot', {
-          tableData: dfRecords,
-          sqlQuery: sqlQuery
-        });
+        addMessage(
+          t('chatbot.status.dataRetrieved', { defaultValue: 'Data retrieved:' }),
+          'bot', {
+            tableData: dfRecords,
+            sqlQuery: sqlQuery
+          }
+        );
 
         // Generate summary FIRST, then chart after summary completes
         generateSummaryThenChart(vannaId);
       } else {
-        const noResultsMessage = data.message || "No results found for this query.";
+        const noResultsMessage = data.message || t('chatbot.status.noResults', { defaultValue: 'No results found for this query.' });
         addMessage(noResultsMessage, 'bot');
         setIsProcessing(false);
       }
@@ -541,9 +571,12 @@ const Chatbot = () => {
         executionStatus: null
       });
 
-      addMessage('An error occurred while running the SQL query or processing its results.', 'bot', {
-        isError: true
-      });
+      addMessage(
+        t('chatbot.error.sqlQueryOrResult', { defaultValue: 'An error occurred while running the SQL query or processing its results.' }),
+        'bot', {
+          isError: true
+        }
+      );
       setIsProcessing(false);
     }
   };
@@ -560,7 +593,7 @@ const Chatbot = () => {
     // Create streaming summary message
     const summaryMessage = addMessage('', 'bot', {
       isLoading: true,
-      summaryLoading: 'Generating summary...'
+      summaryLoading: t('chatbot.status.generatingSummary', { defaultValue: 'Generating summary...' })
     });
 
     try {
@@ -615,7 +648,7 @@ const Chatbot = () => {
           eventSource.close();
           setMessages(prev => prev.map(msg =>
             msg.id === summaryMessage.id
-              ? { ...msg, isLoading: false, isThinking: false, content: 'Could not generate summary.', isError: true }
+              ? { ...msg, isLoading: false, isThinking: false, content: t('chatbot.error.couldNotGenerateSummary', { defaultValue: 'Could not generate summary.' }), isError: true }
               : msg
           ));
           // Still try to generate chart even if summary fails
@@ -631,7 +664,7 @@ const Chatbot = () => {
         eventSource.close();
         setMessages(prev => prev.map(msg =>
           msg.id === summaryMessage.id
-            ? { ...msg, isLoading: false, isThinking: false, content: 'Failed to generate summary.', isError: true }
+            ? { ...msg, isLoading: false, isThinking: false, content: t('chatbot.error.failedToGenerateSummary', { defaultValue: 'Failed to generate summary.' }), isError: true }
             : msg
         ));
         // Still try to generate chart even if summary EventSource fails
@@ -645,7 +678,7 @@ const Chatbot = () => {
       console.error('Summary generation error:', error);
       setMessages(prev => prev.map(msg =>
         msg.id === summaryMessage.id
-          ? { ...msg, isLoading: false, isThinking: false, content: 'Error generating summary.', isError: true }
+          ? { ...msg, isLoading: false, isThinking: false, content: t('chatbot.error.errorGeneratingSummary', { defaultValue: 'Error generating summary.' }), isError: true }
           : msg
       ));
       // Still try to generate chart even if summary generation throws an error
@@ -660,7 +693,7 @@ const Chatbot = () => {
     // Create chart loading message
     const chartMessage = addMessage('', 'bot', {
       isLoading: true,
-      chartLoading: 'Generating chart...'
+      chartLoading: t('chatbot.status.generatingChart', { defaultValue: 'Generating chart...' })
     });
 
     try {
@@ -679,16 +712,16 @@ const Chatbot = () => {
         addMessage(data.message, 'bot');
       } else if (data.type === "error") {
         console.warn("Plot error:", data.error);
-        addMessage("Could not generate a chart for this data.", 'bot');
+        addMessage(t('chatbot.error.couldNotGenerateChart', { defaultValue: 'Could not generate a chart for this data.' }), 'bot');
       } else if (data.type === "no_chart") {
-        const message = data.message || "Chart not recommended for this type of data.";
+        const message = data.message || t('chatbot.status.chartNotRecommended', { defaultValue: 'Chart not recommended for this type of data.' });
         addMessage(message, 'bot');
       } else {
-        addMessage("Chart could not be generated at this time.", 'bot');
+        addMessage(t('chatbot.error.chartNotGenerated', { defaultValue: 'Chart could not be generated at this time.' }), 'bot');
       }
     } catch (error) {
       console.error('Chart generation error:', error);
-      addMessage('Error fetching chart.', 'bot', { isError: true });
+      addMessage(t('chatbot.error.fetchingChart', { defaultValue: 'Error fetching chart.' }), 'bot', { isError: true });
     } finally {
       setIsProcessing(false);
     }
@@ -704,7 +737,7 @@ const Chatbot = () => {
         <div className="flex items-center justify-between border-b border-gray-200 dark:border-gray-700 pb-4 mb-6">
           <h2 className="text-2xl font-bold text-gray-900 dark:text-gray-100">
             <i className="fas fa-robot mr-3"></i>
-            Hospital Data Assistant
+            {t('chatbot.header.title', { defaultValue: 'Hospital Data Assistant' })}
           </h2>
 
           {/* Header Actions */}
@@ -713,10 +746,10 @@ const Chatbot = () => {
             <button
               onClick={clearChatHistory}
               className="flex items-center px-3 py-2 text-sm text-gray-600 dark:text-gray-400 hover:text-red-600 dark:hover:text-red-400 border border-gray-300 dark:border-gray-600 rounded-lg hover:border-red-300 dark:hover:border-red-600 transition-colors"
-              title="Clear current chat"
+              title={t('chatbot.header.clearChatTooltip', { defaultValue: 'Clear current chat' })}
             >
               <i className="fas fa-eraser mr-2"></i>
-              Clear Chat
+              {t('chatbot.header.clearChat', { defaultValue: 'Clear Chat' })}
             </button>
 
             {/* Toggle Chat History */}
@@ -727,10 +760,10 @@ const Chatbot = () => {
                   ? 'bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-300 border border-blue-300 dark:border-blue-700'
                   : 'text-gray-600 dark:text-gray-400 hover:text-blue-600 dark:hover:text-blue-400 border border-gray-300 dark:border-gray-600 hover:border-blue-300 dark:hover:border-blue-600'
               }`}
-              title="Toggle chat history"
+              title={t('chatbot.header.toggleHistoryTooltip', { defaultValue: 'Toggle chat history' })}
             >
               <i className="fas fa-history mr-2"></i>
-              History
+              {t('chatbot.header.history', { defaultValue: 'History' })}
             </button>
           </div>
         </div>
@@ -746,7 +779,7 @@ const Chatbot = () => {
             <div className="flex items-center justify-center h-32">
               <div className="flex items-center space-x-2 text-gray-500 dark:text-gray-400">
                 <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-blue-500"></div>
-                <span className="text-sm">Loading chat...</span>
+                <span className="text-sm">{t('chatbot.loadingChat', { defaultValue: 'Loading chat...' })}</span>
               </div>
             </div>
           ) : (
@@ -770,7 +803,7 @@ const Chatbot = () => {
         <ChatInput
           onSendMessage={sendMessage}
           disabled={isProcessing}
-          placeholder="Type your question about hospital data..."
+          placeholder={t('chatbot.input.placeholder', { defaultValue: 'Type your question about hospital data...' })}
         />
       </div>
 

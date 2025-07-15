@@ -1,6 +1,8 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 
 const LoadingSpinner = ({ size = 'md', text = '' }) => {
+  const { t } = useTranslation();
   const sizeClasses = {
     sm: 'w-4 h-4',
     md: 'w-8 h-8',
@@ -15,7 +17,7 @@ const LoadingSpinner = ({ size = 'md', text = '' }) => {
       </div>
       {text && (
         <p className="mt-2 text-sm text-gray-600 dark:text-gray-400">
-          {text}
+          {t('loadingSpinner.text', { defaultValue: text })}
         </p>
       )}
     </div>

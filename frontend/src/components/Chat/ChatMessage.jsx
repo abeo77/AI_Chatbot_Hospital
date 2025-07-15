@@ -1,8 +1,10 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import DataTable from './DataTable';
 import Chart from './Chart';
 
 const ChatMessage = ({ message }) => {
+  const { t } = useTranslation();
   const [showSqlDetails, setShowSqlDetails] = useState(false);
 
   const isUser = message.type === 'user';
@@ -33,7 +35,9 @@ const ChatMessage = ({ message }) => {
         {!message.hideAssistantMessage && (
           <div className="flex items-center mb-3">
             <strong className="text-base font-semibold">
-              {isUser ? 'You: ' : 'Assistant: '}
+              {isUser
+                ? t('chatMessage.userLabel', { defaultValue: 'You: ' })
+                : t('chatMessage.assistantLabel', { defaultValue: 'Assistant: ' })}
             </strong>
             <span className="text-sm opacity-70 ml-2">
               {formatTimestamp(message.timestamp)}
@@ -45,7 +49,7 @@ const ChatMessage = ({ message }) => {
         {message.isLoading && (
           <div className="flex items-center">
             <span className="loading-shimmer-text">
-              {message.executionStatus || message.summaryLoading || message.chartLoading || 'Assistant is thinking...'}
+              {message.executionStatus || message.summaryLoading || message.chartLoading || t('chatMessage.assistantThinking', { defaultValue: 'Assistant is thinking...' })}
             </span>
           </div>
         )}
@@ -53,7 +57,7 @@ const ChatMessage = ({ message }) => {
         {/* Thinking State - Show "Processing thoughts..." when AI is actively thinking */}
         {message.isThinking && !message.isLoading && (
           <div className="llm-processing-thoughts">
-            Processing thoughts
+            {t('chatMessage.processingThoughts', { defaultValue: 'Processing thoughts' })}
           </div>
         )}
 
@@ -80,7 +84,7 @@ const ChatMessage = ({ message }) => {
                       <span className="text-lg text-amber-600 dark:text-amber-400 mr-3 mt-0.5">💡</span>
                       <div>
                         <strong className="text-base font-semibold text-amber-800 dark:text-amber-200 block mb-1">
-                          Smart Query Processing
+                          {t('chatMessage.smartQueryProcessing', { defaultValue: 'Smart Query Processing' })}
                         </strong>
                         <p className="text-sm text-amber-700 dark:text-amber-300">
                           {message.intermediateNotification}
@@ -107,7 +111,7 @@ const ChatMessage = ({ message }) => {
                               <div className="flex items-center">
                                 <span className="text-base text-blue-600 dark:text-blue-400 mr-2">🔍</span>
                                 <strong className="text-base font-semibold text-blue-800 dark:text-blue-200">
-                                  Intermediate Query #{iterationNumber}
+                                  {t('chatMessage.intermediateQueryNumber', { defaultValue: 'Intermediate Query #{{number}}', number: iterationNumber })}
                                 </strong>
                               </div>
                               {query.message && (
@@ -128,7 +132,7 @@ const ChatMessage = ({ message }) => {
                                 <div className="flex items-center">
                                   <span className="text-base text-green-600 dark:text-green-400 mr-2">📊</span>
                                   <strong className="text-base font-semibold text-green-800 dark:text-green-200">
-                                    Results #{iterationNumber} ({result.totalRows} rows found)
+                                    {t('chatMessage.resultsNumberRows', { defaultValue: 'Results #{{number}} ({{count}} rows found)', number: iterationNumber, count: result.totalRows })}
                                   </strong>
                                 </div>
                                 {result.message && (
@@ -161,7 +165,7 @@ const ChatMessage = ({ message }) => {
                                           <tr key={rowIndex} className="hover:bg-green-50 dark:hover:bg-green-900">
                                             {Object.values(row).map((value, cellIndex) => (
                                               <td key={cellIndex} className="px-3 py-2 text-green-900 dark:text-green-100 whitespace-nowrap">
-                                                {value !== null && value !== undefined ? String(value) : '—'}
+                                                {value !== null && value !== undefined ? String(value) : t('chatMessage.tableDash', { defaultValue: '—' })}
                                               </td>
                                             ))}
                                           </tr>
@@ -172,10 +176,10 @@ const ChatMessage = ({ message }) => {
                                   {/* Row count indicator - fixed at bottom */}
                                   <div className="px-3 py-2 bg-green-50 dark:bg-green-800 border-t border-green-200 dark:border-green-700 text-xs text-green-600 dark:text-green-300 rounded-b-lg">
                                     <div className="flex justify-between items-center">
-                                      <span>Showing all {result.results.length} rows</span>
+                                      <span>{t('chatMessage.showingAllRows', { count: result.results.length, defaultValue: 'Showing all {{count}} rows' })}</span>
                                       {result.results.length > 2 && (
                                         <span className="text-green-700 dark:text-green-300">
-                                          💡 Scroll to view more data
+                                          {t('chatMessage.scrollToViewMore', { defaultValue: '💡 Scroll to view more data' })}
                                         </span>
                                       )}
                                     </div>
@@ -218,7 +222,7 @@ const ChatMessage = ({ message }) => {
                     <div className="flex items-center">
                       <span className="text-base text-blue-600 dark:text-blue-400 mr-2">🔍</span>
                       <strong className="text-base font-semibold text-blue-800 dark:text-blue-200">
-                        Intermediate Query #{message.iteration}
+                        {t('chatMessage.intermediateQueryNumber', { defaultValue: 'Intermediate Query #{{number}}', number: message.iteration })}
                       </strong>
                     </div>
                     {message.intermediateSqlMessage && (
@@ -241,7 +245,7 @@ const ChatMessage = ({ message }) => {
                       <div className="flex items-center">
                         <span className="text-base text-green-600 dark:text-green-400 mr-2">📊</span>
                         <strong className="text-base font-semibold text-green-800 dark:text-green-200">
-                          Results #{message.iteration} ({message.totalRows} rows found)
+                          {t('chatMessage.resultsNumberRows', { defaultValue: 'Results #{{number}} ({{count}} rows found)', number: message.iteration, count: message.totalRows })}
                         </strong>
                       </div>
                       {message.intermediateResultsMessage && (
@@ -274,7 +278,7 @@ const ChatMessage = ({ message }) => {
                                 <tr key={rowIndex} className="hover:bg-green-50 dark:hover:bg-green-900">
                                   {Object.values(row).map((value, cellIndex) => (
                                     <td key={cellIndex} className="px-3 py-2 text-green-900 dark:text-green-100 whitespace-nowrap">
-                                      {value !== null && value !== undefined ? String(value) : '—'}
+                                  {value !== null && value !== undefined ? String(value) : t('chatMessage.tableDash', { defaultValue: '—' })}
                                     </td>
                                   ))}
                                 </tr>
@@ -285,10 +289,10 @@ const ChatMessage = ({ message }) => {
                         {/* Row count indicator - fixed at bottom */}
                         <div className="px-3 py-2 bg-green-50 dark:bg-green-800 border-t border-green-200 dark:border-green-700 text-xs text-green-600 dark:text-green-300 rounded-b-lg">
                           <div className="flex justify-between items-center">
-                            <span>Showing all {message.intermediateResults.length} rows</span>
+                            <span>{t('chatMessage.showingAllRows', { count: message.intermediateResults.length, defaultValue: 'Showing all {{count}} rows' })}</span>
                             {message.intermediateResults.length > 2 && (
                               <span className="text-green-700 dark:text-green-300">
-                                💡 Scroll to view more data
+                                {t('chatMessage.scrollToViewMore', { defaultValue: '💡 Scroll to view more data' })}
                               </span>
                             )}
                           </div>
@@ -307,10 +311,10 @@ const ChatMessage = ({ message }) => {
                   <span className="text-lg text-purple-600 dark:text-purple-400 mr-3 mt-0.5">🤔</span>
                   <div>
                     <strong className="text-base font-semibold text-purple-800 dark:text-purple-200 block mb-1">
-                      Assistant is thinking...
+                      {t('chatMessage.assistantThinking', { defaultValue: 'Assistant is thinking...' })}
                     </strong>
                     <p className="text-sm text-purple-700 dark:text-purple-300">
-                      {message.thinkingMessage || 'Processing thoughts and generating next step...'}
+                      {message.thinkingMessage || t('chatMessage.processingThoughtsGenerating', { defaultValue: 'Processing thoughts and generating next step...' })}
                     </p>
                   </div>
                 </div>
@@ -322,7 +326,7 @@ const ChatMessage = ({ message }) => {
               <div>
                 <div className="mb-3 flex items-center justify-between">
                   <div>
-                    <strong className="text-base font-semibold">Assistant:</strong>
+                    <strong className="text-base font-semibold">{t('chatMessage.assistantLabelShort', { defaultValue: 'Assistant:' })}</strong>
                     <span className="ml-2 text-sm text-gray-500 dark:text-gray-400">
                       {message.sqlTimestamp || new Date().toLocaleTimeString()}
                     </span>
@@ -347,7 +351,9 @@ const ChatMessage = ({ message }) => {
 
                 <div className="mb-3">
                   <strong className="text-base font-semibold">
-                    {message.intermediateInfo ? 'Final SQL Query:' : 'Extracted SQL:'}
+                    {message.intermediateInfo
+                      ? t('chatMessage.finalSqlQuery', { defaultValue: 'Final SQL Query:' })
+                      : t('chatMessage.extractedSql', { defaultValue: 'Extracted SQL:' })}
                   </strong>
                 </div>
                 <pre className="bg-gray-100 dark:bg-gray-900 p-3 rounded-md text-base overflow-x-auto border">
@@ -361,8 +367,13 @@ const ChatMessage = ({ message }) => {
                   <button
                     onClick={toggleSqlDetails}
                     className="mt-2 px-3 py-1 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded transition-colors"
+                    aria-label={showSqlDetails
+                      ? t('chatMessage.hideFullLlmOutput', { defaultValue: 'Hide Full LLM Output' })
+                      : t('chatMessage.showFullLlmOutput', { defaultValue: 'Show Full LLM Output' })}
                   >
-                    {showSqlDetails ? 'Hide Full LLM Output' : 'Show Full LLM Output'}
+                    {showSqlDetails
+                      ? t('chatMessage.hideFullLlmOutput', { defaultValue: 'Hide Full LLM Output' })
+                      : t('chatMessage.showFullLlmOutput', { defaultValue: 'Show Full LLM Output' })}
                   </button>
                 )}
 
@@ -384,19 +395,21 @@ const ChatMessage = ({ message }) => {
                   <div className="flex items-center mb-2">
                     <span className="text-base text-yellow-600 dark:text-yellow-400 mr-2">⚠️</span>
                     <strong className="text-base font-semibold text-yellow-800 dark:text-yellow-200">
-                      {message.correctedSqlInfo.bothFailed ? 'SQL Execution Failed - Both Attempts' : 'SQL Auto-Correction Applied'}
+                      {message.correctedSqlInfo.bothFailed
+                        ? t('chatMessage.sqlExecutionFailedBoth', { defaultValue: 'SQL Execution Failed - Both Attempts' })
+                        : t('chatMessage.sqlAutoCorrectionApplied', { defaultValue: 'SQL Auto-Correction Applied' })}
                     </strong>
                   </div>
                   <p className="text-sm text-yellow-700 dark:text-yellow-300">
                     {message.correctedSqlInfo.bothFailed
-                      ? 'The initial SQL failed and the automatic correction attempt also failed.'
-                      : 'The initial SQL failed but was automatically corrected and executed successfully.'
+                      ? t('chatMessage.initialSqlFailedBoth', { defaultValue: 'The initial SQL failed and the automatic correction attempt also failed.' })
+                      : t('chatMessage.initialSqlFailedCorrected', { defaultValue: 'The initial SQL failed but was automatically corrected and executed successfully.' })
                     }
                   </p>
                 </div>
 
                 <div className="mb-2">
-                  <strong className="text-base font-semibold text-red-600 dark:text-red-400">Initial SQL (Failed):</strong>
+                  <strong className="text-base font-semibold text-red-600 dark:text-red-400">{t('chatMessage.initialSqlFailed', { defaultValue: 'Initial SQL (Failed):' })}</strong>
                 </div>
                 <pre className="bg-red-50 dark:bg-red-900 p-3 rounded-md text-base overflow-x-auto border border-red-200 dark:border-red-700">
                   <code className="text-base text-red-600 dark:text-red-400">
@@ -408,7 +421,12 @@ const ChatMessage = ({ message }) => {
                   <strong className={`text-base font-semibold ${message.correctedSqlInfo.bothFailed
                     ? "text-red-600 dark:text-red-400"
                     : "text-green-600 dark:text-green-400"}`}>
-                    Corrected SQL {message.correctedSqlInfo.bothFailed ? '(Also Failed)' : '(Executed Successfully)'}:
+                    {t('chatMessage.correctedSql', {
+                      defaultValue: 'Corrected SQL {{status}}:',
+                      status: message.correctedSqlInfo.bothFailed
+                        ? t('chatMessage.alsoFailed', { defaultValue: '(Also Failed)' })
+                        : t('chatMessage.executedSuccessfully', { defaultValue: '(Executed Successfully)' })
+                    })}
                   </strong>
                 </div>
                 <pre className={`p-3 rounded-md text-base overflow-x-auto border ${
@@ -431,15 +449,15 @@ const ChatMessage = ({ message }) => {
                 <div className="mb-3 p-3 bg-red-50 dark:bg-red-900 border border-red-200 dark:border-red-700 rounded-md">
                   <div className="flex items-center mb-2">
                     <span className="text-base text-red-600 dark:text-red-400 mr-2">❌</span>
-                    <strong className="text-base font-semibold text-red-800 dark:text-red-200">SQL Execution Failed</strong>
+                    <strong className="text-base font-semibold text-red-800 dark:text-red-200">{t('chatMessage.sqlExecutionFailed', { defaultValue: 'SQL Execution Failed' })}</strong>
                   </div>
                   <p className="text-sm text-red-700 dark:text-red-300">
-                    The generated SQL query could not be executed. Please try rephrasing your question or check if the requested data exists.
+                    {t('chatMessage.sqlExecutionFailedMessage', { defaultValue: 'The generated SQL query could not be executed. Please try rephrasing your question or check if the requested data exists.' })}
                   </p>
                 </div>
 
                 <div className="mb-2">
-                  <strong className="text-base font-semibold text-red-600 dark:text-red-400">Failed SQL Query:</strong>
+                  <strong className="text-base font-semibold text-red-600 dark:text-red-400">{t('chatMessage.failedSqlQuery', { defaultValue: 'Failed SQL Query:' })}</strong>
                 </div>
                 <pre className="bg-red-50 dark:bg-red-900 p-3 rounded-md text-base overflow-x-auto border border-red-200 dark:border-red-700">
                   <code className="text-base text-red-600 dark:text-red-400">

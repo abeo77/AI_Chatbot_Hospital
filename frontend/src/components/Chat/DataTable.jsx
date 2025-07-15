@@ -1,10 +1,15 @@
+
 import React from 'react';
+import { useTranslation } from 'react-i18next';
+
 
 const DataTable = ({ data, maxHeight = "400px", isIntermediate = false }) => {
+  const { t } = useTranslation();
+
   if (!data || !Array.isArray(data) || data.length === 0) {
     return (
       <div className="text-center py-4 text-sm text-gray-500 dark:text-gray-400">
-        No data to display
+        {t('datatable.noData', { defaultValue: 'No data to display' })}
       </div>
     );
   }
@@ -51,7 +56,7 @@ const DataTable = ({ data, maxHeight = "400px", isIntermediate = false }) => {
                   >
                     {row[header] !== null && row[header] !== undefined
                       ? String(row[header])
-                      : '-'
+                      : t('datatable.emptyCell', { defaultValue: '-' })
                     }
                   </td>
                 ))}
@@ -64,10 +69,16 @@ const DataTable = ({ data, maxHeight = "400px", isIntermediate = false }) => {
       {/* Row count indicator - fixed at bottom, doesn't scroll */}
       <div className="px-4 py-2 bg-gray-50 dark:bg-gray-900 border-t border-gray-200 dark:border-gray-700 text-xs text-gray-500 dark:text-gray-400 flex-shrink-0">
         <div className="flex justify-between items-center">
-          <span>Showing {data.length} row{data.length !== 1 ? 's' : ''}</span>
+          <span>
+            {t('datatable.showingRows', {
+              count: data.length,
+              defaultValue: 'Showing {{count}} row',
+              defaultValue_other: 'Showing {{count}} rows'
+            })}
+          </span>
           {data.length >= 100 && (
             <span className="text-blue-600 dark:text-blue-400">
-              💡 Scroll to view more data
+              {t('datatable.scrollHint', { defaultValue: '💡 Scroll to view more data' })}
             </span>
           )}
         </div>

@@ -1,9 +1,11 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import LoadingSpinner from '../UI/LoadingSpinner';
 import PatientDetailsModal from './PatientDetailsModal';
 import authFetch from '../../utils/authFetch';
 
 const PatientSearchModal = () => {
+  const { t } = useTranslation();
   const [searchQuery, setSearchQuery] = useState('');
   const [searchType, setSearchType] = useState('name');
   const [results, setResults] = useState([]);
@@ -17,7 +19,7 @@ const PatientSearchModal = () => {
     e.preventDefault();
     
     if (!searchQuery.trim()) {
-      setError('Please enter a search term');
+      setError(t('modals.patientSearch.error.emptyQuery', { defaultValue: 'Please enter a search term' }));
       return;
     }
 
@@ -42,12 +44,12 @@ const PatientSearchModal = () => {
       if (response.ok) {
         setResults(data.results || []);
       } else {
-        setError(data.error || 'Search failed. Please try again.');
+        setError(data.error || t('modals.patientSearch.error.searchFailed', { defaultValue: 'Search failed. Please try again.' }));
         setResults([]);
       }
     } catch (error) {
       console.error('Search error:', error);
-      setError('Network error. Please check your connection and try again.');
+      setError(t('errors.network', { defaultValue: 'Network error. Please check your connection and try again.' }));
       setResults([]);
     } finally {
       setLoading(false);
@@ -55,7 +57,7 @@ const PatientSearchModal = () => {
   };
 
   const formatDate = (dateString) => {
-    if (!dateString) return 'N/A';
+    if (!dateString) return t('modals.patientSearch.table.na', { defaultValue: 'N/A' });
     return new Date(dateString).toLocaleDateString('en-US', {
       year: 'numeric',
       month: 'short',
@@ -82,29 +84,35 @@ const PatientSearchModal = () => {
             {/* Search Type */}
             <div>
               <label className="block text-base font-medium text-gray-700 dark:text-gray-300 mb-3">
-                Search By
+                {t('modals.patientSearch.searchBy', { defaultValue: 'Search By' })}
               </label>
               <select
                 value={searchType}
                 onChange={(e) => setSearchType(e.target.value)}
                 className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 text-base"
               >
-                <option value="name">Patient Name</option>
-                <option value="id">Patient ID</option>
-                <option value="phone">Phone Number</option>
+                <option value="name">{t('modals.patientSearch.searchType.name', { defaultValue: 'Patient Name' })}</option>
+                <option value="id">{t('modals.patientSearch.searchType.id', { defaultValue: 'Patient ID' })}</option>
+                <option value="phone">{t('modals.patientSearch.searchType.phone', { defaultValue: 'Phone Number' })}</option>
               </select>
             </div>
 
             {/* Search Query */}
             <div>
               <label className="block text-base font-medium text-gray-700 dark:text-gray-300 mb-3">
-                Search Term
+                {t('modals.patientSearch.searchTerm', { defaultValue: 'Search Term' })}
               </label>
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder={`Enter ${searchType === 'name' ? 'patient name' : searchType}...`}
+                placeholder={
+                  searchType === 'name'
+                    ? t('modals.patientSearch.placeholder.name', { defaultValue: 'Enter patient name...' })
+                    : searchType === 'id'
+                    ? t('modals.patientSearch.placeholder.id', { defaultValue: 'Enter patient ID...' })
+                    : t('modals.patientSearch.placeholder.phone', { defaultValue: 'Enter phone number...' })
+                }
                 className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 text-base"
               />
             </div>
@@ -116,16 +124,17 @@ const PatientSearchModal = () => {
               type="submit"
               disabled={loading}
               className="px-8 py-3 bg-blue-600 hover:bg-blue-700 disabled:bg-gray-400 text-white font-semibold rounded-lg transition-all duration-200 flex items-center text-base shadow-lg hover:shadow-xl transform hover:-translate-y-0.5"
+              aria-label={t('modals.patientSearch.buttons.search', { defaultValue: 'Search Patients' })}
             >
               {loading ? (
                 <>
                   <i className="fas fa-spinner fa-spin mr-3"></i>
-                  Searching...
+                  {t('modals.patientSearch.buttons.searching', { defaultValue: 'Searching...' })}
                 </>
               ) : (
                 <>
                   <i className="fas fa-search mr-3"></i>
-                  Search Patients
+                  {t('modals.patientSearch.buttons.search', { defaultValue: 'Search Patients' })}
                 </>
               )}
             </button>
@@ -137,7 +146,7 @@ const PatientSearchModal = () => {
       {error && (
         <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-4 mb-6">
           <div className="flex items-center">
-            <i className="fas fa-exclamation-triangle text-red-500 mr-3 text-base"></i>
+            <i className="fas fa-exclamation-triangle text-red-500 mr-3 text-base" aria-label={t('modals.patientSearch.error.icon', { defaultValue: 'Error' })}></i>
             <p className="text-base text-red-700 dark:text-red-400">{error}</p>
           </div>
         </div>
@@ -146,7 +155,7 @@ const PatientSearchModal = () => {
       {/* Loading State */}
       {loading && (
         <div className="flex justify-center py-12">
-          <LoadingSpinner size="lg" text="Searching patients..." />
+          <LoadingSpinner size="lg" text={t('modals.patientSearch.loading', { defaultValue: 'Searching patients...' })} />
         </div>
       )}
 
@@ -155,10 +164,14 @@ const PatientSearchModal = () => {
         <div className="border border-gray-200 dark:border-gray-600 rounded-lg shadow-sm overflow-hidden">
           <div className="px-6 py-4 border-b border-gray-200 dark:border-gray-600 bg-gray-50 dark:bg-gray-800">
             <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100">
-              Search Results
+              {t('modals.patientSearch.results.title', { defaultValue: 'Search Results' })}
               {results.length > 0 && (
                 <span className="ml-3 text-base font-normal text-gray-500 dark:text-gray-400">
-                  ({results.length} patient{results.length !== 1 ? 's' : ''} found)
+                  {t('modals.patientSearch.results.count', {
+                    count: results.length,
+                    defaultValue: '({{count}} patient found)',
+                    defaultValue_other: '({{count}} patients found)'
+                  })}
                 </span>
               )}
             </h3>
@@ -166,10 +179,12 @@ const PatientSearchModal = () => {
 
           {results.length === 0 ? (
             <div className="p-12 text-center">
-              <i className="fas fa-search text-4xl text-gray-400 mb-4"></i>
-              <p className="text-lg text-gray-500 dark:text-gray-400 mb-2">No patients found</p>
+              <i className="fas fa-search text-4xl text-gray-400 mb-4" aria-label={t('modals.patientSearch.results.noPatientsIcon', { defaultValue: 'No patients found' })}></i>
+              <p className="text-lg text-gray-500 dark:text-gray-400 mb-2">
+                {t('modals.patientSearch.results.noPatients', { defaultValue: 'No patients found' })}
+              </p>
               <p className="text-base text-gray-400 dark:text-gray-500">
-                Try adjusting your search criteria or search terms
+                {t('modals.patientSearch.results.noPatientsHelp', { defaultValue: 'Try adjusting your search criteria or search terms' })}
               </p>
             </div>
           ) : (
@@ -178,19 +193,19 @@ const PatientSearchModal = () => {
                 <thead className="bg-gray-50 dark:bg-gray-700">
                   <tr>
                     <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
-                      Patient ID
+                      {t('modals.patientSearch.table.patientId', { defaultValue: 'Patient ID' })}
                     </th>
                     <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
-                      Name
+                      {t('modals.patientSearch.table.name', { defaultValue: 'Name' })}
                     </th>
                     <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
-                      Birth Date
+                      {t('modals.patientSearch.table.birthDate', { defaultValue: 'Birth Date' })}
                     </th>
                     <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
-                      Gender
+                      {t('modals.patientSearch.table.gender', { defaultValue: 'Gender' })}
                     </th>
                     <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
-                      Contact
+                      {t('modals.patientSearch.table.contact', { defaultValue: 'Contact' })}
                     </th>
                   </tr>
                 </thead>
@@ -200,10 +215,10 @@ const PatientSearchModal = () => {
                       key={index}
                       className="hover:bg-gray-50 dark:hover:bg-gray-700 cursor-pointer transition-colors"
                       onClick={() => handlePatientClick(patient)}
-                      title="Click to view patient details"
+                      title={t('modals.patientSearch.table.rowTooltip', { defaultValue: 'Click to view patient details' })}
                     >
                       <td className="px-4 py-3 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-gray-100">
-                        {patient.patient_id || 'N/A'}
+                        {patient.patient_id || t('modals.patientSearch.table.na', { defaultValue: 'N/A' })}
                       </td>
                       <td className="px-4 py-3 whitespace-nowrap text-sm text-gray-900 dark:text-gray-100">
                         <div>
@@ -221,14 +236,18 @@ const PatientSearchModal = () => {
                             ? 'bg-pink-100 text-pink-800 dark:bg-pink-900 dark:text-pink-200'
                             : 'bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200'
                         }`}>
-                          {patient.gender === 'M' ? 'Male' : patient.gender === 'F' ? 'Female' : 'N/A'}
+                          {patient.gender === 'M'
+                            ? t('modals.patientSearch.table.genderMale', { defaultValue: 'Male' })
+                            : patient.gender === 'F'
+                            ? t('modals.patientSearch.table.genderFemale', { defaultValue: 'Female' })
+                            : t('modals.patientSearch.table.na', { defaultValue: 'N/A' })}
                         </span>
                       </td>
                       <td className="px-4 py-3 text-sm text-gray-900 dark:text-gray-100">
                         <div>
                           {patient.phone && (
                             <div className="text-xs">
-                              <i className="fas fa-phone mr-1"></i>
+                              <i className="fas fa-phone mr-1" aria-label={t('modals.patientSearch.table.phoneIcon', { defaultValue: 'Phone' })}></i>
                               {patient.phone}
                             </div>
                           )}

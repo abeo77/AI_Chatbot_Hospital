@@ -1,9 +1,11 @@
 import React, { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Navigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { useTheme } from '../contexts/ThemeContext';
 
 const Login = () => {
+  const { t } = useTranslation();
   const [formData, setFormData] = useState({
     username: '',
     password: ''
@@ -48,14 +50,15 @@ const Login = () => {
       {/* Header */}
       <div className="bg-white dark:bg-gray-800 px-6 py-4 flex justify-between items-center border-b border-gray-200 dark:border-gray-700 shadow-sm">
         <span className="text-xl font-semibold text-gray-900 dark:text-gray-100">
-          HOSPITAL ASSISTANT SYSTEM
+          {t('login.header.title', { defaultValue: 'HOSPITAL ASSISTANT SYSTEM' })}
         </span>
         <button
           onClick={toggleTheme}
           className="flex items-center text-gray-600 dark:text-gray-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
+          aria-label={t('login.header.toggleTheme', { defaultValue: 'Toggle Theme' })}
         >
           <i className={`fas ${theme === 'dark' ? 'fa-sun' : 'fa-moon'} mr-2`}></i>
-          Toggle Theme
+          {t('login.header.toggleTheme', { defaultValue: 'Toggle Theme' })}
         </button>
       </div>
 
@@ -66,14 +69,14 @@ const Login = () => {
           <div className="text-center mb-8">
             <i className="fas fa-hospital-user text-4xl text-blue-600 mb-4"></i>
             <h2 className="text-2xl font-semibold text-gray-900 dark:text-gray-100">
-              Login to Hospital Assistant
+              {t('login.form.title', { defaultValue: 'Login to Hospital Assistant' })}
             </h2>
           </div>
 
           {/* Error Message */}
           {error && (
             <div className="mb-6 p-3 bg-red-100 dark:bg-red-900 border border-red-300 dark:border-red-700 text-red-700 dark:text-red-300 rounded-md text-sm">
-              {error}
+              {t('login.form.error', { defaultValue: error })}
             </div>
           )}
 
@@ -82,7 +85,7 @@ const Login = () => {
             <div>
               <label htmlFor="username" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                 <i className="fas fa-user mr-2 text-gray-500"></i>
-                Username
+                {t('login.form.usernameLabel', { defaultValue: 'Username' })}
               </label>
               <input
                 type="text"
@@ -90,7 +93,7 @@ const Login = () => {
                 name="username"
                 value={formData.username}
                 onChange={handleInputChange}
-                placeholder="Enter username"
+                placeholder={t('login.form.usernamePlaceholder', { defaultValue: 'Enter username' })}
                 required
                 className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-md bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
               />
@@ -99,7 +102,7 @@ const Login = () => {
             <div>
               <label htmlFor="password" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                 <i className="fas fa-lock mr-2 text-gray-500"></i>
-                Password
+                {t('login.form.passwordLabel', { defaultValue: 'Password' })}
               </label>
               <input
                 type="password"
@@ -107,7 +110,7 @@ const Login = () => {
                 name="password"
                 value={formData.password}
                 onChange={handleInputChange}
-                placeholder="Enter password"
+                placeholder={t('login.form.passwordPlaceholder', { defaultValue: 'Enter password' })}
                 required
                 className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-md bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
               />
@@ -117,27 +120,28 @@ const Login = () => {
               type="submit"
               disabled={isLoading}
               className="w-full bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400 text-white font-semibold py-3 px-4 rounded-md transition-colors duration-200 flex items-center justify-center"
+              aria-label={isLoading ? t('login.form.loggingIn', { defaultValue: 'Logging in...' }) : t('login.form.login', { defaultValue: 'Login' })}
             >
               {isLoading ? (
                 <i className="fas fa-spinner animate-spin mr-2"></i>
               ) : (
                 <i className="fas fa-sign-in-alt mr-2"></i>
               )}
-              {isLoading ? 'Logging in...' : 'Login'}
+              {isLoading
+                ? t('login.form.loggingIn', { defaultValue: 'Logging in...' })
+                : t('login.form.login', { defaultValue: 'Login' })}
             </button>
           </form>
 
           {/* Demo Accounts */}
           <div className="mt-8 p-4 bg-gray-50 dark:bg-gray-700 rounded-md">
             <h3 className="text-sm font-semibold text-gray-900 dark:text-gray-100 mb-3">
-              Demo Accounts
+              {t('login.demoAccounts.title', { defaultValue: 'Demo Accounts' })}
             </h3>
             <div className="text-xs text-gray-600 dark:text-gray-400 space-y-1">
-              <div><strong>Admin:</strong> admin / admin123</div>
-              <div><strong>Dr. Bertrand:</strong> bertrandd1 / doctor123</div>
-              <div><strong>Dr. Le Gall:</strong> legally1 / doctor123</div>
-              <div><strong>Dr. Lopez:</strong> lopeze1 / doctor123</div>
-              <div><strong>Dr. Petit:</strong> petitc1 / doctor123</div>
+              <div><strong>{t('login.demoAccounts.admin', { defaultValue: 'Admin' })}:</strong> admin / admin123</div>
+              <div><strong>{t('login.demoAccounts.doctor', { defaultValue: 'Doctor' })}:</strong> doctor / doctor123</div>
+              <div><strong>{t('login.demoAccounts.nurse', { defaultValue: 'Nurse' })}:</strong> nurse / nurse123</div>
             </div>
           </div>
         </div>
@@ -145,7 +149,7 @@ const Login = () => {
 
       {/* Footer */}
       <div className="bg-white dark:bg-gray-800 px-6 py-4 text-center border-t border-gray-200 dark:border-gray-700 text-sm text-gray-600 dark:text-gray-400">
-        &copy; 2077 Hospital Assistant System
+        &copy; 2077 {t('login.footer.copyright', { defaultValue: 'Hospital Assistant System' })}
       </div>
     </div>
   );

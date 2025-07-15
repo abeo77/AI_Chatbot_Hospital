@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import LoadingSpinner from '../UI/LoadingSpinner';
 import authFetch from '../../utils/authFetch';
 import PatientDetailsModal from './PatientDetailsModal';
@@ -6,6 +7,7 @@ import ConsultationDetailsModal from './ConsultationDetailsModal';
 import DoctorDetailsModal from './DoctorDetailsModal';
 
 const ConsultationSearchModal = () => {
+  const { t } = useTranslation();
   const [searchQuery, setSearchQuery] = useState('');
   const [searchType, setSearchType] = useState('patient_name');
   const [dateFrom, setDateFrom] = useState('');
@@ -168,18 +170,19 @@ const ConsultationSearchModal = () => {
             {/* Search Type */}
             <div>
               <label className="block text-base font-medium text-gray-700 dark:text-gray-300 mb-3">
-                Search By
+                {t('modals.consultationSearch.searchBy', { defaultValue: 'Search By' })}
               </label>
               <select
                 value={searchType}
                 onChange={(e) => setSearchType(e.target.value)}
                 className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 text-base"
+                aria-label={t('modals.consultationSearch.searchType', { defaultValue: 'Search Type' })}
               >
-                <option value="patient_name">Patient Name</option>
-                <option value="doctor_name">Doctor Name</option>
-                <option value="specialty">Specialty</option>
-                <option value="consultation_id">Consultation ID</option>
-                <option value="date_range">Date Range</option>
+                <option value="patient_name">{t('modals.consultationSearch.patientName', { defaultValue: 'Patient Name' })}</option>
+                <option value="doctor_name">{t('modals.consultationSearch.doctorName', { defaultValue: 'Doctor Name' })}</option>
+                <option value="specialty">{t('modals.consultationSearch.specialty', { defaultValue: 'Specialty' })}</option>
+                <option value="consultation_id">{t('modals.consultationSearch.consultationId', { defaultValue: 'Consultation ID' })}</option>
+                <option value="date_range">{t('modals.consultationSearch.dateRange', { defaultValue: 'Date Range' })}</option>
               </select>
             </div>
 
@@ -187,13 +190,13 @@ const ConsultationSearchModal = () => {
             {searchType !== 'date_range' && (
               <div>
                 <label className="block text-base font-medium text-gray-700 dark:text-gray-300 mb-3">
-                  Search Term
+                  {t('modals.consultationSearch.searchTerm', { defaultValue: 'Search Term' })}
                 </label>
                 <input
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder={`Enter ${searchType.replace('_', ' ')}...`}
+                  placeholder={t('modals.consultationSearch.searchPlaceholder', { defaultValue: `Enter ${searchType.replace('_', ' ')}...` })}
                   className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 text-base"
                 />
               </div>
@@ -203,12 +206,12 @@ const ConsultationSearchModal = () => {
             {searchType === 'date_range' && (
               <div>
                 <label className="block text-base font-medium text-gray-700 dark:text-gray-300 mb-3">
-                  Date Range
+                  {t('modals.consultationSearch.dateRange', { defaultValue: 'Date Range' })}
                 </label>
                 <div className="grid grid-cols-2 gap-3">
                   <div>
                     <label className="block text-sm font-medium text-gray-600 dark:text-gray-400 mb-2">
-                      From Date
+                      {t('modals.consultationSearch.fromDate', { defaultValue: 'From Date' })}
                     </label>
                     <input
                       type="date"
@@ -219,7 +222,7 @@ const ConsultationSearchModal = () => {
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-gray-600 dark:text-gray-400 mb-2">
-                      To Date
+                      {t('modals.consultationSearch.toDate', { defaultValue: 'To Date' })}
                     </label>
                     <input
                       type="date"
@@ -239,16 +242,17 @@ const ConsultationSearchModal = () => {
               type="submit"
               disabled={loading}
               className="px-8 py-3 bg-green-600 hover:bg-green-700 disabled:bg-gray-400 text-white font-semibold rounded-lg transition-all duration-200 flex items-center text-base shadow-lg hover:shadow-xl transform hover:-translate-y-0.5"
+              aria-label={t('modals.consultationSearch.searchButton', { defaultValue: 'Search Consultations' })}
             >
               {loading ? (
                 <>
                   <i className="fas fa-spinner fa-spin mr-3"></i>
-                  Searching...
+                  {t('modals.consultationSearch.searching', { defaultValue: 'Searching...' })}
                 </>
               ) : (
                 <>
                   <i className="fas fa-search mr-3"></i>
-                  Search Consultations
+                  {t('modals.consultationSearch.searchButton', { defaultValue: 'Search Consultations' })}
                 </>
               )}
             </button>
@@ -269,7 +273,7 @@ const ConsultationSearchModal = () => {
       {/* Loading State */}
       {loading && (
         <div className="flex justify-center py-12">
-          <LoadingSpinner size="lg" text="Searching consultations..." />
+          <LoadingSpinner size="lg" text={t('modals.consultationSearch.loading', { defaultValue: 'Searching consultations...' })} />
         </div>
       )}
 
@@ -278,10 +282,10 @@ const ConsultationSearchModal = () => {
         <div className="border border-gray-200 dark:border-gray-600 rounded-lg shadow-sm overflow-hidden">
           <div className="px-6 py-4 border-b border-gray-200 dark:border-gray-600 bg-gray-50 dark:bg-gray-800">
             <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100">
-              Search Results
+              {t('modals.consultationSearch.resultsTitle', { defaultValue: 'Search Results' })}
               {results.length > 0 && (
                 <span className="ml-3 text-base font-normal text-gray-500 dark:text-gray-400">
-                  ({results.length} consultation{results.length !== 1 ? 's' : ''} found)
+                  {t('modals.consultationSearch.resultsCount', { count: results.length, defaultValue: '({{count}} consultation found)', defaultValue_other: '({{count}} consultations found)' })}
                 </span>
               )}
             </h3>
@@ -290,9 +294,9 @@ const ConsultationSearchModal = () => {
           {results.length === 0 ? (
             <div className="p-12 text-center">
               <i className="fas fa-search text-4xl text-gray-400 mb-4"></i>
-              <p className="text-lg text-gray-500 dark:text-gray-400 mb-2">No consultations found</p>
+              <p className="text-lg text-gray-500 dark:text-gray-400 mb-2">{t('modals.consultationSearch.noResults', { defaultValue: 'No consultations found' })}</p>
               <p className="text-base text-gray-400 dark:text-gray-500">
-                Try adjusting your search criteria or search terms
+                {t('modals.consultationSearch.noResultsHint', { defaultValue: 'Try adjusting your search criteria or search terms' })}
               </p>
             </div>
           ) : (
@@ -301,22 +305,22 @@ const ConsultationSearchModal = () => {
                 <thead className="bg-gray-50 dark:bg-gray-700">
                   <tr>
                     <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
-                      ID
+                      {t('modals.consultationSearch.table.id', { defaultValue: 'ID' })}
                     </th>
                     <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
-                      Patient
+                      {t('modals.consultationSearch.table.patient', { defaultValue: 'Patient' })}
                     </th>
                     <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
-                      Doctor
+                      {t('modals.consultationSearch.table.doctor', { defaultValue: 'Doctor' })}
                     </th>
                     <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
-                      Date & Time
+                      {t('modals.consultationSearch.table.dateTime', { defaultValue: 'Date & Time' })}
                     </th>
                     <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
-                      Specialty
+                      {t('modals.consultationSearch.table.specialty', { defaultValue: 'Specialty' })}
                     </th>
                     <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
-                      Diagnosis
+                      {t('modals.consultationSearch.table.diagnosis', { defaultValue: 'Diagnosis' })}
                     </th>
                   </tr>
                 </thead>
@@ -326,11 +330,11 @@ const ConsultationSearchModal = () => {
                       key={index}
                       className="hover:bg-gray-50 dark:hover:bg-gray-700 cursor-pointer transition-colors"
                       onClick={() => handleConsultationClick(consultation)}
-                      title="Click to view consultation details"
+                      title={t('modals.consultationSearch.consultationRowTooltip', { defaultValue: 'Click to view consultation details' })}
                     >
                       <td className="px-3 py-3 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-gray-100">
                         <span className="text-blue-600 dark:text-blue-400 font-medium">
-                          {consultation.consultation_id || 'N/A'}
+                          {consultation.consultation_id || t('modals.consultationSearch.na', { defaultValue: 'N/A' })}
                         </span>
                       </td>
                       <td className="px-3 py-3 whitespace-nowrap text-sm text-gray-900 dark:text-gray-100">
@@ -338,12 +342,12 @@ const ConsultationSearchModal = () => {
                           <button
                             onClick={(e) => handlePatientClick(consultation, e)}
                             className="text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 underline cursor-pointer transition-colors"
-                            title="Click to view patient details"
+                            title={t('modals.consultationSearch.patientButtonTooltip', { defaultValue: 'Click to view patient details' })}
                           >
-                            {consultation.patient_name || 'N/A'}
+                            {consultation.patient_name || t('modals.consultationSearch.na', { defaultValue: 'N/A' })}
                           </button>
                         ) : (
-                          consultation.patient_name || 'N/A'
+                          consultation.patient_name || t('modals.consultationSearch.na', { defaultValue: 'N/A' })
                         )}
                       </td>
                       <td className="px-3 py-3 whitespace-nowrap text-sm text-gray-900 dark:text-gray-100">
@@ -351,12 +355,12 @@ const ConsultationSearchModal = () => {
                           <button
                             onClick={(e) => handleDoctorClick(consultation, e)}
                             className="text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 underline cursor-pointer transition-colors"
-                            title="Click to view doctor details"
+                            title={t('modals.consultationSearch.doctorButtonTooltip', { defaultValue: 'Click to view doctor details' })}
                           >
-                            {consultation.doctor_name || 'N/A'}
+                            {consultation.doctor_name || t('modals.consultationSearch.na', { defaultValue: 'N/A' })}
                           </button>
                         ) : (
-                          consultation.doctor_name || 'N/A'
+                          consultation.doctor_name || t('modals.consultationSearch.na', { defaultValue: 'N/A' })
                         )}
                       </td>
                       <td className="px-3 py-3 whitespace-nowrap text-sm text-gray-900 dark:text-gray-100">
@@ -368,11 +372,11 @@ const ConsultationSearchModal = () => {
                         </div>
                       </td>
                       <td className="px-3 py-3 whitespace-nowrap text-sm text-gray-900 dark:text-gray-100">
-                        {consultation.specialty || 'N/A'}
+                        {consultation.specialty || t('modals.consultationSearch.na', { defaultValue: 'N/A' })}
                       </td>
                       <td className="px-3 py-3 text-sm text-gray-900 dark:text-gray-100">
                         <div className="max-w-xs truncate" title={consultation.diagnosis}>
-                          {consultation.diagnosis || 'N/A'}
+                          {consultation.diagnosis || t('modals.consultationSearch.na', { defaultValue: 'N/A' })}
                         </div>
                       </td>
                     </tr>
