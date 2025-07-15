@@ -90,6 +90,10 @@ The system uses a **FastAPI + React** architecture with real-time communication:
 - **Real-time Streaming** - Server-sent events for live AI responses
 - **Dual Database Setup** - Separate PostgreSQL instances for hospital data and app data
 
+![Architecture Diagram](images/architecture-diagram.png)
+
+*System architecture showing the complete flow from user interaction through AI processing to database queries and real-time responses.*
+
 ### **Core Workflow**
 
 **1. Application Startup**
