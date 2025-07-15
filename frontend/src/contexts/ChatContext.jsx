@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
 import PropTypes from 'prop-types';
 import { useTranslation } from 'react-i18next';
+import i18n from '../locales/i18n';
 
 const ChatContext = createContext();
 
@@ -28,6 +29,52 @@ export const ChatProvider = ({ children }) => {
   const [sessionCounter, setSessionCounter] = useState(1);
 
   // Load chat sessions from localStorage on mount
+
+  // Update welcome message when language changes
+  useEffect(() => {
+    const handleLanguageChange = () => {
+      // Check if the first message is a welcome message
+      if (messages.length > 0 && messages[0].id === 'welcome') {
+        const newWelcomeContent = t('chatbot.welcome', {
+          defaultValue: "Welcome to the Hospital Data Assistant! Ask me questions about patient data, hospital data,... or any other database information."
+        });
+
+        setMessages(prev => {
+          const updatedMessages = [...prev];
+          updatedMessages[0] = {
+            ...updatedMessages[0],
+            content: newWelcomeContent
+          };
+          return updatedMessages;
+        });
+
+        // Also update the session storage
+        if (currentSessionId) {
+          setChatSessions(prev => ({
+            ...prev,
+            [currentSessionId]: {
+              ...prev[currentSessionId],
+              messages: [
+                {
+                  ...prev[currentSessionId].messages[0],
+                  content: newWelcomeContent
+                },
+                ...prev[currentSessionId].messages.slice(1)
+              ]
+            }
+          }));
+        }
+      }
+    };
+
+    // Add language change listener
+    i18n.on('languageChanged', handleLanguageChange);
+
+    // Clean up listener when component unmounts
+    return () => {
+      i18n.off('languageChanged', handleLanguageChange);
+    };
+  }, [messages, t, currentSessionId]);
   useEffect(() => {
     const savedSessions = localStorage.getItem('chatSessions');
     const savedCurrentSessionId = localStorage.getItem('currentSessionId');
