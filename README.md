@@ -20,7 +20,6 @@ A modern AI-powered hospital management system with natural language SQL queries
 - **Dual Database Setup:** Separate databases for hospital data queries and application data
 - **PostgreSQL Support:** Full PostgreSQL integration with connection pooling
 - **Vector Storage:** ChromaDB for efficient similarity search and context retrieval
-- **Intelligent Embeddings:** Advanced medical record embedding system with section chunking
 
 ### **User Experience**
 - **Dark/Light Theme:** Automatic theme switching with system preference detection
