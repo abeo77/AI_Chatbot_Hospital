@@ -1,6 +1,8 @@
 import React, { useState, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 
-const ChatInput = ({ onSendMessage, disabled, placeholder = "Type your message..." }) => {
+const ChatInput = ({ onSendMessage, disabled, placeholder }) => {
+  const { t } = useTranslation();
   const [message, setMessage] = useState('');
   const textareaRef = useRef(null);
 
@@ -40,7 +42,11 @@ const ChatInput = ({ onSendMessage, disabled, placeholder = "Type your message..
           value={message}
           onChange={handleInputChange}
           onKeyPress={handleKeyPress}
-          placeholder={placeholder}
+          placeholder={
+            placeholder !== undefined
+              ? placeholder
+              : t('chat.input.placeholder', { defaultValue: 'Type your message...' })
+          }
           disabled={disabled}
           rows={1}
           className={`
@@ -53,7 +59,7 @@ const ChatInput = ({ onSendMessage, disabled, placeholder = "Type your message..
           style={{ minHeight: '48px', maxHeight: '120px' }}
         />
       </div>
-      
+
       <button
         onClick={handleSubmit}
         disabled={disabled || !message.trim()}
@@ -65,12 +71,12 @@ const ChatInput = ({ onSendMessage, disabled, placeholder = "Type your message..
             : 'bg-blue-600 hover:bg-blue-700 text-white hover:scale-105 active:scale-95'
           }
         `}
-        aria-label="Send Message"
+        aria-label={t('chat.input.send', { defaultValue: 'Send Message' })}
       >
         {disabled ? (
-          <i className="fas fa-spinner animate-spin"></i>
+          <i className="fas fa-spinner animate-spin" aria-label={t('chat.input.loading', { defaultValue: 'Loading' })}></i>
         ) : (
-          <i className="fas fa-paper-plane"></i>
+          <i className="fas fa-paper-plane" aria-label={t('chat.input.sendIcon', { defaultValue: 'Send' })}></i>
         )}
       </button>
     </div>

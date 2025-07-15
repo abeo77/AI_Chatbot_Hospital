@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import LoadingSpinner from '../UI/LoadingSpinner';
 import DoctorDetailsModal from './DoctorDetailsModal';
 import PatientDetailsModal from './PatientDetailsModal';
@@ -6,6 +7,7 @@ import ConsultationDetailsModal from './ConsultationDetailsModal';
 import authFetch from '../../utils/authFetch';
 
 const DoctorSearchModal = () => {
+  const { t } = useTranslation();
   const [searchQuery, setSearchQuery] = useState('');
   const [searchType, setSearchType] = useState('name');
   const [results, setResults] = useState([]);
@@ -23,7 +25,7 @@ const DoctorSearchModal = () => {
     e.preventDefault();
     
     if (!searchQuery.trim()) {
-      setError('Please enter a search term');
+      setError(t('modals.doctorSearch.error.emptyQuery', { defaultValue: 'Please enter a search term' }));
       return;
     }
 
@@ -48,12 +50,12 @@ const DoctorSearchModal = () => {
       if (response.ok) {
         setResults(data.results || []);
       } else {
-        setError(data.error || 'Search failed. Please try again.');
+        setError(data.error || t('modals.doctorSearch.error.searchFailed', { defaultValue: 'Search failed. Please try again.' }));
         setResults([]);
       }
     } catch (error) {
       console.error('Search error:', error);
-      setError('Network error. Please check your connection and try again.');
+      setError(t('errors.network', { defaultValue: 'Network error. Please check your connection and try again.' }));
       setResults([]);
     } finally {
       setLoading(false);
@@ -114,32 +116,38 @@ const DoctorSearchModal = () => {
             {/* Search Type */}
             <div>
               <label className="block text-base font-medium text-gray-700 dark:text-gray-300 mb-3">
-                Search By
+                {t('modals.doctorSearch.searchBy', { defaultValue: 'Search By' })}
               </label>
               <select
                 value={searchType}
                 onChange={(e) => setSearchType(e.target.value)}
                 className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 text-base"
+                aria-label={t('modals.doctorSearch.searchType', { defaultValue: 'Search Type' })}
               >
-                <option value="name">Doctor Name</option>
-                <option value="specialty">Specialty</option>
-                <option value="department">Department</option>
-                <option value="email">Email</option>
-                <option value="doctor_id">Doctor ID</option>
+                <option value="name">{t('modals.doctorSearch.type.name', { defaultValue: 'Doctor Name' })}</option>
+                <option value="specialty">{t('modals.doctorSearch.type.specialty', { defaultValue: 'Specialty' })}</option>
+                <option value="department">{t('modals.doctorSearch.type.department', { defaultValue: 'Department' })}</option>
+                <option value="email">{t('modals.doctorSearch.type.email', { defaultValue: 'Email' })}</option>
+                <option value="doctor_id">{t('modals.doctorSearch.type.doctorId', { defaultValue: 'Doctor ID' })}</option>
               </select>
             </div>
 
             {/* Search Query */}
             <div>
               <label className="block text-base font-medium text-gray-700 dark:text-gray-300 mb-3">
-                Search Term
+                {t('modals.doctorSearch.searchTerm', { defaultValue: 'Search Term' })}
               </label>
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder={`Enter ${searchType === 'name' ? 'doctor name' : searchType}...`}
+                placeholder={
+                  searchType === 'name'
+                    ? t('modals.doctorSearch.placeholder.name', { defaultValue: 'Enter doctor name...' })
+                    : `Enter ${searchType}...`
+                }
                 className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 text-base"
+                aria-label={t('modals.doctorSearch.searchTerm', { defaultValue: 'Search Term' })}
               />
             </div>
           </div>
@@ -150,16 +158,17 @@ const DoctorSearchModal = () => {
               type="submit"
               disabled={loading}
               className="px-8 py-3 bg-purple-600 hover:bg-purple-700 disabled:bg-gray-400 text-white font-semibold rounded-lg transition-all duration-200 flex items-center text-base shadow-lg hover:shadow-xl transform hover:-translate-y-0.5"
+              aria-label={t('modals.doctorSearch.button.search', { defaultValue: 'Search Doctors' })}
             >
               {loading ? (
                 <>
                   <i className="fas fa-spinner fa-spin mr-3"></i>
-                  Searching...
+                  {t('modals.doctorSearch.button.searching', { defaultValue: 'Searching...' })}
                 </>
               ) : (
                 <>
                   <i className="fas fa-search mr-3"></i>
-                  Search Doctors
+                  {t('modals.doctorSearch.button.search', { defaultValue: 'Search Doctors' })}
                 </>
               )}
             </button>
@@ -180,7 +189,7 @@ const DoctorSearchModal = () => {
       {/* Loading State */}
       {loading && (
         <div className="flex justify-center py-12">
-          <LoadingSpinner size="lg" text="Searching doctors..." />
+          <LoadingSpinner size="lg" text={t('modals.doctorSearch.loading', { defaultValue: 'Searching doctors...' })} />
         </div>
       )}
 
@@ -189,10 +198,14 @@ const DoctorSearchModal = () => {
         <div className="border border-gray-200 dark:border-gray-600 rounded-lg shadow-sm overflow-hidden">
           <div className="px-6 py-4 border-b border-gray-200 dark:border-gray-600 bg-gray-50 dark:bg-gray-800">
             <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100">
-              Search Results
+              {t('modals.doctorSearch.results.title', { defaultValue: 'Search Results' })}
               {results.length > 0 && (
                 <span className="ml-3 text-base font-normal text-gray-500 dark:text-gray-400">
-                  ({results.length} doctor{results.length !== 1 ? 's' : ''} found)
+                  {t('modals.doctorSearch.results.count', {
+                    count: results.length,
+                    defaultValue: '({{count}} doctor found)',
+                    defaultValue_other: '({{count}} doctors found)'
+                  })}
                 </span>
               )}
             </h3>
@@ -201,9 +214,11 @@ const DoctorSearchModal = () => {
           {results.length === 0 ? (
             <div className="p-12 text-center">
               <i className="fas fa-search text-4xl text-gray-400 mb-4"></i>
-              <p className="text-lg text-gray-500 dark:text-gray-400 mb-2">No doctors found</p>
+              <p className="text-lg text-gray-500 dark:text-gray-400 mb-2">
+                {t('modals.doctorSearch.results.noDoctors', { defaultValue: 'No doctors found' })}
+              </p>
               <p className="text-base text-gray-400 dark:text-gray-500">
-                Try adjusting your search criteria or search terms
+                {t('modals.doctorSearch.results.tryAdjusting', { defaultValue: 'Try adjusting your search criteria or search terms' })}
               </p>
             </div>
           ) : (
@@ -212,22 +227,22 @@ const DoctorSearchModal = () => {
                 <thead className="bg-gray-50 dark:bg-gray-700">
                   <tr>
                     <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
-                      Doctor ID
+                      {t('modals.doctorSearch.tableHeaders.doctorId', { defaultValue: 'Doctor ID' })}
                     </th>
                     <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
-                      Name
+                      {t('modals.doctorSearch.tableHeaders.name', { defaultValue: 'Name' })}
                     </th>
                     <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
-                      Specialty
+                      {t('modals.doctorSearch.tableHeaders.specialty', { defaultValue: 'Specialty' })}
                     </th>
                     <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
-                      Department
+                      {t('modals.doctorSearch.tableHeaders.department', { defaultValue: 'Department' })}
                     </th>
                     <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
-                      Contact
+                      {t('modals.doctorSearch.tableHeaders.contact', { defaultValue: 'Contact' })}
                     </th>
                     <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
-                      Status
+                      {t('modals.doctorSearch.tableHeaders.status', { defaultValue: 'Status' })}
                     </th>
                   </tr>
                 </thead>
@@ -237,24 +252,24 @@ const DoctorSearchModal = () => {
                       key={index}
                       className="hover:bg-gray-50 dark:hover:bg-gray-700 cursor-pointer transition-colors"
                       onClick={() => handleDoctorClick(doctor)}
-                      title="Click to view doctor details"
+                      title={t('modals.doctorSearch.tableRow.viewDoctorDetails', { defaultValue: 'Click to view doctor details' })}
                     >
                       <td className="px-3 py-3 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-gray-100">
-                        {doctor.doctor_id || 'N/A'}
+                        {doctor.doctor_id || t('modals.doctorSearch.tableRow.na', { defaultValue: 'N/A' })}
                       </td>
                       <td className="px-3 py-3 whitespace-nowrap text-sm text-gray-900 dark:text-gray-100">
                         <div>
                           <div className="font-medium">{doctor.first_name} {doctor.last_name}</div>
                           <div className="text-xs text-gray-500 dark:text-gray-400">
-                            Dr. {doctor.last_name}
+                            {t('modals.doctorSearch.tableRow.dr', { defaultValue: 'Dr.' })} {doctor.last_name}
                           </div>
                         </div>
                       </td>
                       <td className="px-3 py-3 whitespace-nowrap text-sm text-gray-900 dark:text-gray-100">
-                        {doctor.specialty || 'N/A'}
+                        {doctor.specialty || t('modals.doctorSearch.tableRow.na', { defaultValue: 'N/A' })}
                       </td>
                       <td className="px-3 py-3 whitespace-nowrap text-sm text-gray-900 dark:text-gray-100">
-                        {doctor.department || 'N/A'}
+                        {doctor.department || t('modals.doctorSearch.tableRow.na', { defaultValue: 'N/A' })}
                       </td>
                       <td className="px-3 py-3 whitespace-nowrap text-sm text-gray-900 dark:text-gray-100">
                         <div>
@@ -280,7 +295,9 @@ const DoctorSearchModal = () => {
                             ? 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200'
                             : 'bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200'
                         }`}>
-                          {doctor.status || 'Unknown'}
+                          {doctor.status
+                            ? doctor.status.charAt(0).toUpperCase() + doctor.status.slice(1)
+                            : 'Unknown'}
                         </span>
                       </td>
                     </tr>

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import StatCard from '../components/Dashboard/StatCard';
 import Widget from '../components/Dashboard/Widget';
 import Chart from '../components/Chat/Chart';
@@ -265,6 +266,7 @@ const transformDepartmentStats = (data, isDark = false) => {
 };
 
 const Dashboard = () => {
+  const { t } = useTranslation();
   const { isDark } = useTheme();
 
   // Modal state
@@ -456,22 +458,22 @@ const Dashboard = () => {
       <div className="flex justify-between items-center mb-8">
         <h2 className="text-2xl font-semibold text-gray-900 dark:text-gray-100">
           <i className="fas fa-tachometer-alt mr-3"></i>
-          System Dashboard
+          {t('dashboard.title', { defaultValue: 'System Dashboard' })}
         </h2>
-        
         <button
           onClick={handleRefresh}
           className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors flex items-center"
+          aria-label={t('dashboard.buttons.refresh', { defaultValue: 'Refresh' })}
         >
           <i className="fas fa-sync-alt mr-2"></i>
-          Refresh
+          {t('dashboard.buttons.refresh', { defaultValue: 'Refresh' })}
         </button>
       </div>
 
       {/* Overview Statistics */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
         <StatCard
-          title="Total Patients"
+          title={t('dashboard.stats.totalPatients', { defaultValue: 'Total Patients' })}
           value={stats.totalPatients}
           icon="fas fa-users"
           color="blue"
@@ -480,7 +482,7 @@ const Dashboard = () => {
           onClick={(position) => openModal('patients', position)}
         />
         <StatCard
-          title="Total Consultations"
+          title={t('dashboard.stats.totalConsultations', { defaultValue: 'Total Consultations' })}
           value={stats.totalConsultations}
           icon="fas fa-stethoscope"
           color="green"
@@ -489,7 +491,7 @@ const Dashboard = () => {
           onClick={(position) => openModal('consultations', position)}
         />
         <StatCard
-          title="Total Doctors"
+          title={t('dashboard.stats.totalDoctors', { defaultValue: 'Total Doctors' })}
           value={stats.totalDoctors}
           icon="fas fa-user-md"
           color="purple"
@@ -498,7 +500,7 @@ const Dashboard = () => {
           onClick={(position) => openModal('doctors', position)}
         />
         <StatCard
-          title="Recent Consultations (30 days)"
+          title={t('dashboard.stats.recentConsultations', { defaultValue: 'Recent Consultations (30 days)' })}
           value={stats.recentConsultations}
           icon="fas fa-calendar-alt"
           color="orange"
@@ -513,17 +515,17 @@ const Dashboard = () => {
         {/* Patient Demographics Widget */}
         <div className="lg:col-span-2">
           <Widget
-            title="Patient Demographics"
+            title={t('dashboard.widgets.patientDemographics', { defaultValue: 'Patient Demographics' })}
             icon="fas fa-users"
             loading={widgets.patientDemographics.loading}
-            error={widgets.patientDemographics.error}
+            error={widgets.patientDemographics.error && t('dashboard.errors.patientDemographics', { defaultValue: widgets.patientDemographics.error })}
           >
           {widgets.patientDemographics.data && (
             <div>
               <Chart data={transformPatientDemographics(widgets.patientDemographics.data, isDark)} />
               <div className="mt-4 grid grid-cols-2 gap-4 text-sm">
                 <div className="bg-gray-50 dark:bg-gray-700 p-3 rounded">
-                  <h4 className="font-semibold mb-2">Gender Distribution</h4>
+                  <h4 className="font-semibold mb-2">{t('dashboard.widgets.genderDistribution', { defaultValue: 'Gender Distribution' })}</h4>
                   {widgets.patientDemographics.data.gender_distribution?.map((item, index) => (
                     <div key={index} className="flex justify-between">
                       <span>{item.gender}:</span>
@@ -532,7 +534,7 @@ const Dashboard = () => {
                   ))}
                 </div>
                 <div className="bg-gray-50 dark:bg-gray-700 p-3 rounded">
-                  <h4 className="font-semibold mb-2">Age Distribution</h4>
+                  <h4 className="font-semibold mb-2">{t('dashboard.widgets.ageDistribution', { defaultValue: 'Age Distribution' })}</h4>
                   {widgets.patientDemographics.data.age_distribution?.map((item, index) => (
                     <div key={index} className="flex justify-between">
                       <span>{item.age_group}:</span>
@@ -548,17 +550,17 @@ const Dashboard = () => {
 
         {/* Monthly Consultation Trends Widget */}
         <Widget
-          title="Monthly Consultation Trends"
+          title={t('dashboard.widgets.monthlyConsultationTrends', { defaultValue: 'Monthly Consultation Trends' })}
           icon="fas fa-chart-line"
           loading={widgets.consultationTrends.loading}
-          error={widgets.consultationTrends.error}
+          error={widgets.consultationTrends.error && t('dashboard.errors.consultationTrends', { defaultValue: widgets.consultationTrends.error })}
         >
           {widgets.consultationTrends.data && (
             <div>
               <Chart data={transformConsultationTrends(widgets.consultationTrends.data, isDark)} />
               <div className="mt-4">
                 <div className="bg-gray-50 dark:bg-gray-700 p-3 rounded">
-                  <h4 className="font-semibold mb-2">Monthly Data</h4>
+                  <h4 className="font-semibold mb-2">{t('dashboard.widgets.monthlyData', { defaultValue: 'Monthly Data' })}</h4>
                   <div className="grid grid-cols-1 gap-2">
                     {widgets.consultationTrends.data.monthly_consultations?.map((item, index) => {
                       const [year, month] = item.month.split('-');
@@ -568,7 +570,7 @@ const Dashboard = () => {
                       return (
                         <div key={index} className="flex justify-between">
                           <span>{formattedMonth}:</span>
-                          <span className="font-medium">{item.count} consultations</span>
+                          <span className="font-medium">{t('dashboard.widgets.consultationsCount', { count: item.count, defaultValue: '{{count}} consultations' })}</span>
                         </div>
                       );
                     })}
@@ -581,22 +583,22 @@ const Dashboard = () => {
 
         {/* Consultations by Specialty Widget */}
         <Widget
-          title="Consultations by Specialty"
+          title={t('dashboard.widgets.consultationsBySpecialty', { defaultValue: 'Consultations by Specialty' })}
           icon="fas fa-user-md"
           loading={widgets.consultationTrends.loading}
-          error={widgets.consultationTrends.error}
+          error={widgets.consultationTrends.error && t('dashboard.errors.consultationTrends', { defaultValue: widgets.consultationTrends.error })}
         >
           {widgets.consultationTrends.data && (
             <div>
               <Chart data={transformConsultationsBySpecialty(widgets.consultationTrends.data, isDark)} />
               <div className="mt-4">
                 <div className="bg-gray-50 dark:bg-gray-700 p-3 rounded">
-                  <h4 className="font-semibold mb-2">Specialty Breakdown</h4>
+                  <h4 className="font-semibold mb-2">{t('dashboard.widgets.specialtyBreakdown', { defaultValue: 'Specialty Breakdown' })}</h4>
                   <div className="grid grid-cols-1 gap-2">
                     {widgets.consultationTrends.data.consultations_by_specialty?.map((item, index) => (
                       <div key={index} className="flex justify-between">
                         <span>{item.specialty}:</span>
-                        <span className="font-medium">{item.count} consultations</span>
+                        <span className="font-medium">{t('dashboard.widgets.consultationsCount', { count: item.count, defaultValue: '{{count}} consultations' })}</span>
                       </div>
                     ))}
                   </div>
@@ -609,25 +611,25 @@ const Dashboard = () => {
         {/* Department Statistics Widget */}
         <div className="lg:col-span-2">
           <Widget
-            title="Department Statistics"
+            title={t('dashboard.widgets.departmentStatistics', { defaultValue: 'Department Statistics' })}
             icon="fas fa-building"
             loading={widgets.departmentStats.loading}
-            error={widgets.departmentStats.error}
+            error={widgets.departmentStats.error && t('dashboard.errors.departmentStats', { defaultValue: widgets.departmentStats.error })}
           >
           {widgets.departmentStats.data && (
             <div>
               <Chart data={transformDepartmentStats(widgets.departmentStats.data, isDark)} />
               <div className="mt-4">
                 <div className="bg-gray-50 dark:bg-gray-700 p-3 rounded">
-                  <h4 className="font-semibold mb-2">Department Details</h4>
+                  <h4 className="font-semibold mb-2">{t('dashboard.widgets.departmentDetails', { defaultValue: 'Department Details' })}</h4>
                   <div className="overflow-x-auto">
                     <table className="w-full text-sm">
                       <thead>
                         <tr className="border-b border-gray-300 dark:border-gray-600">
-                          <th className="text-left py-1">Department</th>
-                          <th className="text-right py-1">Doctors</th>
-                          <th className="text-right py-1">Consultations</th>
-                          <th className="text-right py-1">Avg Age</th>
+                          <th className="text-left py-1">{t('dashboard.tableHeaders.department', { defaultValue: 'Department' })}</th>
+                          <th className="text-right py-1">{t('dashboard.tableHeaders.doctors', { defaultValue: 'Doctors' })}</th>
+                          <th className="text-right py-1">{t('dashboard.tableHeaders.consultations', { defaultValue: 'Consultations' })}</th>
+                          <th className="text-right py-1">{t('dashboard.tableHeaders.avgAge', { defaultValue: 'Avg Age' })}</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -652,15 +654,15 @@ const Dashboard = () => {
         {/* Recent Activity Widget */}
         <div className="lg:col-span-2">
         <Widget
-          title="Recent Activity"
+          title={t('dashboard.widgets.recentActivity', { defaultValue: 'Recent Activity' })}
           icon="fas fa-clock"
           loading={widgets.recentActivity.loading}
-          error={widgets.recentActivity.error}
+          error={widgets.recentActivity.error && t('dashboard.errors.recentActivity', { defaultValue: widgets.recentActivity.error })}
         >
           {widgets.recentActivity.data && (
             <div className="space-y-3">
               <div className="mb-4 text-sm text-gray-600 dark:text-gray-400">
-                Showing {widgets.recentActivity.data.length} recent activities
+                {t('dashboard.widgets.showingRecentActivities', { count: widgets.recentActivity.data.length, defaultValue: 'Showing {{count}} recent activities' })}
               </div>
               {widgets.recentActivity.data.slice(0, 10).map((activity, index) => (
                 <div key={index} className="flex items-start p-3 bg-gray-50 dark:bg-gray-700 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-600 transition-colors">
@@ -686,7 +688,7 @@ const Dashboard = () => {
               {widgets.recentActivity.data.length === 0 && (
                 <div className="text-center py-8 text-gray-500 dark:text-gray-400">
                   <i className="fas fa-inbox text-3xl mb-2"></i>
-                  <p>No recent activity found</p>
+                  <p>{t('dashboard.widgets.noRecentActivity', { defaultValue: 'No recent activity found' })}</p>
                 </div>
               )}
             </div>
@@ -699,7 +701,7 @@ const Dashboard = () => {
       <Modal
         isOpen={activeModal === 'patients'}
         onClose={closeModal}
-        title="Patient Search"
+        title={t('modals.patientSearch.title', { defaultValue: 'Patient Search' })}
         originPosition={modalOrigin}
         originElement={originElement}
         size="large"
@@ -710,7 +712,7 @@ const Dashboard = () => {
       <Modal
         isOpen={activeModal === 'consultations'}
         onClose={closeModal}
-        title="Consultation Search"
+        title={t('modals.consultationSearch.title', { defaultValue: 'Consultation Search' })}
         originPosition={modalOrigin}
         originElement={originElement}
         size="large"
@@ -721,7 +723,7 @@ const Dashboard = () => {
       <Modal
         isOpen={activeModal === 'doctors'}
         onClose={closeModal}
-        title="Doctor Search"
+        title={t('modals.doctorSearch.title', { defaultValue: 'Doctor Search' })}
         originPosition={modalOrigin}
         originElement={originElement}
         size="large"

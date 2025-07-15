@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import authFetch from '../utils/authFetch';
+import { useTranslation } from 'react-i18next';
 
 const AuthContext = createContext();
 
@@ -12,6 +13,7 @@ export const useAuth = () => {
 };
 
 export const AuthProvider = ({ children }) => {
+  const { t } = useTranslation();
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
 
@@ -25,14 +27,14 @@ export const AuthProvider = ({ children }) => {
           setUser(JSON.parse(savedUser));
         }
       } catch (error) {
-        console.error('Auth check failed:', error);
+        console.error(t('errors.authCheckFailed', { defaultValue: 'Auth check failed:' }), error);
       } finally {
         setLoading(false);
       }
     };
 
     checkAuthStatus();
-  }, []);
+  }, [t]);
 
   const login = async (username, password) => {
     try {
@@ -49,8 +51,8 @@ export const AuthProvider = ({ children }) => {
       if (response.ok) {
         const userData = {
           username: data.user?.username || username,
-          name: data.user?.name || data.user?.username || 'User',
-          role: data.user?.role || 'User',
+          name: data.user?.name || data.user?.username || t('user.defaultName', { defaultValue: 'User' }),
+          role: data.user?.role || t('user.defaultRole', { defaultValue: 'User' }),
           department: data.user?.department || ''
         };
 
@@ -61,14 +63,17 @@ export const AuthProvider = ({ children }) => {
       } else {
         return {
           success: false,
-          error: data.detail || data.error || 'Login failed. Please check your credentials.'
+          error:
+            data.detail ||
+            data.error ||
+            t('errors.loginFailed', { defaultValue: 'Login failed. Please check your credentials.' })
         };
       }
     } catch (error) {
-      console.error('Login error:', error);
-      return { 
-        success: false, 
-        error: 'An error occurred during login. Please try again.' 
+      console.error(t('errors.loginError', { defaultValue: 'Login error:' }), error);
+      return {
+        success: false,
+        error: t('errors.loginGeneric', { defaultValue: 'An error occurred during login. Please try again.' })
       };
     }
   };
@@ -78,7 +83,7 @@ export const AuthProvider = ({ children }) => {
       // Call logout endpoint if needed
       await authFetch('/api/v1/auth/logout', { method: 'POST' });
     } catch (error) {
-      console.error('Logout error:', error);
+      console.error(t('errors.logoutError', { defaultValue: 'Logout error:' }), error);
     } finally {
       setUser(null);
       localStorage.removeItem('user');

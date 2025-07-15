@@ -1,7 +1,9 @@
 import React, { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import LoadingSpinner from '../UI/LoadingSpinner';
 
 const ConsultationDetailsModal = ({ isOpen, onClose, consultationId, onPatientClick, onDoctorClick }) => {
+  const { t } = useTranslation();
   const [consultationData, setConsultationData] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -74,11 +76,12 @@ const ConsultationDetailsModal = ({ isOpen, onClose, consultationId, onPatientCl
         {/* Header */}
         <div className="flex items-center justify-between p-4 border-b border-gray-200 dark:border-gray-700 flex-shrink-0">
           <h2 className="text-2xl font-semibold text-gray-900 dark:text-gray-100">
-            Consultation Details
+            {t('modals.consultationDetails.title', { defaultValue: 'Consultation Details' })}
           </h2>
           <button
             onClick={onClose}
             className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition-colors"
+            aria-label={t('buttons.close', { defaultValue: 'Close' })}
           >
             <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -100,7 +103,7 @@ const ConsultationDetailsModal = ({ isOpen, onClose, consultationId, onPatientCl
                   onClick={fetchConsultationDetails}
                   className="mt-2 text-sm text-red-600 dark:text-red-400 hover:text-red-800 dark:hover:text-red-300 underline"
                 >
-                  Try again
+                  {t('actions.tryAgain', { defaultValue: 'Try again' })}
                 </button>
               </div>
             </div>
@@ -110,12 +113,12 @@ const ConsultationDetailsModal = ({ isOpen, onClose, consultationId, onPatientCl
               <div className="w-48 bg-gray-50 dark:bg-gray-900 border-r border-gray-200 dark:border-gray-700 p-3 flex-shrink-0">
                 <nav className="space-y-2">
                   {[
-                    { id: 'overview', label: 'Overview', icon: 'fas fa-stethoscope' },
-                    { id: 'symptoms', label: 'Symptoms', icon: 'fas fa-thermometer-half' },
-                    { id: 'observations', label: 'Observations', icon: 'fas fa-eye' },
-                    { id: 'biometrics', label: 'Vital Signs', icon: 'fas fa-heartbeat' },
-                    { id: 'prescriptions', label: 'Prescriptions', icon: 'fas fa-pills' },
-                    { id: 'procedures', label: 'Procedures', icon: 'fas fa-procedures' }
+                    { id: 'overview', label: t('modals.consultationDetails.tabs.overview', { defaultValue: 'Overview' }), icon: 'fas fa-stethoscope' },
+                    { id: 'symptoms', label: t('modals.consultationDetails.tabs.symptoms', { defaultValue: 'Symptoms' }), icon: 'fas fa-thermometer-half' },
+                    { id: 'observations', label: t('modals.consultationDetails.tabs.observations', { defaultValue: 'Observations' }), icon: 'fas fa-eye' },
+                    { id: 'biometrics', label: t('modals.consultationDetails.tabs.biometrics', { defaultValue: 'Vital Signs' }), icon: 'fas fa-heartbeat' },
+                    { id: 'prescriptions', label: t('modals.consultationDetails.tabs.prescriptions', { defaultValue: 'Prescriptions' }), icon: 'fas fa-pills' },
+                    { id: 'procedures', label: t('modals.consultationDetails.tabs.procedures', { defaultValue: 'Procedures' }), icon: 'fas fa-procedures' }
                   ].map((tab) => (
                     <button
                       key={tab.id}
@@ -141,49 +144,49 @@ const ConsultationDetailsModal = ({ isOpen, onClose, consultationId, onPatientCl
                   <div className="space-y-6">
                     <div className="bg-gray-50 dark:bg-gray-900 rounded-lg p-6">
                       <h3 className="text-xl font-semibold text-gray-900 dark:text-gray-100 mb-4">
-                        Consultation Information
+                        {t('modals.consultationDetails.sections.consultationInfo', { defaultValue: 'Consultation Information' })}
                       </h3>
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div>
-                          <label className="block text-sm font-medium text-gray-500 dark:text-gray-400">Consultation ID</label>
-                          <p className="text-base text-gray-900 dark:text-gray-100">{consultationData.consultation_info.consultation_id || 'N/A'}</p>
+                          <label className="block text-sm font-medium text-gray-500 dark:text-gray-400">{t('modals.consultationDetails.fields.consultationId', { defaultValue: 'Consultation ID' })}</label>
+                          <p className="text-base text-gray-900 dark:text-gray-100">{consultationData.consultation_info.consultation_id || t('common.na', { defaultValue: 'N/A' })}</p>
                         </div>
                         <div>
-                          <label className="block text-sm font-medium text-gray-500 dark:text-gray-400">Date & Time</label>
+                          <label className="block text-sm font-medium text-gray-500 dark:text-gray-400">{t('modals.consultationDetails.fields.dateTime', { defaultValue: 'Date & Time' })}</label>
                           <p className="text-base text-gray-900 dark:text-gray-100">{formatDateTime(consultationData.consultation_info.consultation_date)}</p>
                         </div>
                         <div className="md:col-span-2">
-                          <label className="block text-sm font-medium text-gray-500 dark:text-gray-400">Diagnosis</label>
-                          <p className="text-base text-gray-900 dark:text-gray-100">{consultationData.consultation_info.diagnosis || 'N/A'}</p>
+                          <label className="block text-sm font-medium text-gray-500 dark:text-gray-400">{t('modals.consultationDetails.fields.diagnosis', { defaultValue: 'Diagnosis' })}</label>
+                          <p className="text-base text-gray-900 dark:text-gray-100">{consultationData.consultation_info.diagnosis || t('common.na', { defaultValue: 'N/A' })}</p>
                         </div>
                       </div>
                     </div>
 
                     <div className="bg-gray-50 dark:bg-gray-900 rounded-lg p-6">
                       <h3 className="text-xl font-semibold text-gray-900 dark:text-gray-100 mb-4">
-                        Patient & Doctor Information
+                        {t('modals.consultationDetails.sections.patientDoctorInfo', { defaultValue: 'Patient & Doctor Information' })}
                       </h3>
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                         <div>
-                          <label className="block text-sm font-medium text-gray-500 dark:text-gray-400 mb-2">Patient</label>
+                          <label className="block text-sm font-medium text-gray-500 dark:text-gray-400 mb-2">{t('modals.consultationDetails.fields.patient', { defaultValue: 'Patient' })}</label>
                           <button
                             onClick={() => onPatientClick && onPatientClick(consultationData.consultation_info.patient_id)}
                             className="text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 underline text-base font-medium"
                           >
-                            {consultationData.consultation_info.patient_name || 'N/A'}
+                            {consultationData.consultation_info.patient_name || t('common.na', { defaultValue: 'N/A' })}
                           </button>
                         </div>
                         <div>
-                          <label className="block text-sm font-medium text-gray-500 dark:text-gray-400 mb-2">Doctor</label>
+                          <label className="block text-sm font-medium text-gray-500 dark:text-gray-400 mb-2">{t('modals.consultationDetails.fields.doctor', { defaultValue: 'Doctor' })}</label>
                           <div>
                             <button
                               onClick={() => onDoctorClick && onDoctorClick(consultationData.consultation_info.doctor_id)}
                               className="text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 underline text-base font-medium"
                             >
-                              {consultationData.consultation_info.doctor_name || 'N/A'}
+                              {consultationData.consultation_info.doctor_name || t('common.na', { defaultValue: 'N/A' })}
                             </button>
                             <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
-                              {consultationData.consultation_info.doctor_specialty || 'N/A'}
+                              {consultationData.consultation_info.doctor_specialty || t('common.na', { defaultValue: 'N/A' })}
                             </p>
                           </div>
                         </div>
@@ -194,7 +197,7 @@ const ConsultationDetailsModal = ({ isOpen, onClose, consultationId, onPatientCl
 
                 {activeTab === 'symptoms' && (
                   <div className="space-y-4">
-                    <h3 className="text-xl font-semibold text-gray-900 dark:text-gray-100">Symptoms</h3>
+                    <h3 className="text-xl font-semibold text-gray-900 dark:text-gray-100">{t('modals.consultationDetails.tabs.symptoms', { defaultValue: 'Symptoms' })}</h3>
                     {consultationData.symptoms.length > 0 ? (
                       <div className="space-y-4">
                         {consultationData.symptoms.map((symptom, index) => (
@@ -206,28 +209,28 @@ const ConsultationDetailsModal = ({ isOpen, onClose, consultationId, onPatientCl
                         ))}
                       </div>
                     ) : (
-                      <p className="text-gray-500 dark:text-gray-400">No symptoms recorded for this consultation.</p>
+                      <p className="text-gray-500 dark:text-gray-400">{t('modals.consultationDetails.empty.symptoms', { defaultValue: 'No symptoms recorded for this consultation.' })}</p>
                     )}
                   </div>
                 )}
 
                 {activeTab === 'observations' && (
                   <div className="space-y-4">
-                    <h3 className="text-xl font-semibold text-gray-900 dark:text-gray-100">Clinical Observations</h3>
+                    <h3 className="text-xl font-semibold text-gray-900 dark:text-gray-100">{t('modals.consultationDetails.sections.clinicalObservations', { defaultValue: 'Clinical Observations' })}</h3>
                     {consultationData.observations.length > 0 ? (
                       <div className="overflow-x-auto">
                         <table className="min-w-full bg-white dark:bg-gray-800 rounded-lg overflow-hidden">
                           <thead className="bg-gray-50 dark:bg-gray-900">
                             <tr>
-                              <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase">Observation</th>
-                              <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase">Date</th>
+                              <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase">{t('modals.consultationDetails.tableHeaders.observation', { defaultValue: 'Observation' })}</th>
+                              <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase">{t('modals.consultationDetails.tableHeaders.date', { defaultValue: 'Date' })}</th>
                             </tr>
                           </thead>
                           <tbody className="divide-y divide-gray-200 dark:divide-gray-700">
                             {consultationData.observations.map((observation, index) => (
                               <tr key={index}>
                                 <td className="px-4 py-3 text-sm text-gray-900 dark:text-gray-100">
-                                  {observation.observation_text || 'N/A'}
+                                  {observation.observation_text || t('common.na', { defaultValue: 'N/A' })}
                                 </td>
                                 <td className="px-4 py-3 text-sm text-gray-900 dark:text-gray-100">
                                   {formatDateTime(observation.observation_date)}
@@ -238,25 +241,25 @@ const ConsultationDetailsModal = ({ isOpen, onClose, consultationId, onPatientCl
                         </table>
                       </div>
                     ) : (
-                      <p className="text-gray-500 dark:text-gray-400">No clinical observations recorded.</p>
+                      <p className="text-gray-500 dark:text-gray-400">{t('modals.consultationDetails.empty.observations', { defaultValue: 'No clinical observations recorded.' })}</p>
                     )}
                   </div>
                 )}
 
                 {activeTab === 'biometrics' && (
                   <div className="space-y-4">
-                    <h3 className="text-xl font-semibold text-gray-900 dark:text-gray-100">Vital Signs (Around Consultation)</h3>
+                    <h3 className="text-xl font-semibold text-gray-900 dark:text-gray-100">{t('modals.consultationDetails.sections.vitalSignsAroundConsultation', { defaultValue: 'Vital Signs (Around Consultation)' })}</h3>
                     {consultationData.biometrics.length > 0 ? (
                       <div className="overflow-x-auto">
                         <table className="min-w-full bg-white dark:bg-gray-800 rounded-lg overflow-hidden">
                           <thead className="bg-gray-50 dark:bg-gray-900">
                             <tr>
-                              <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase">Date</th>
-                              <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase">Temperature</th>
-                              <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase">Blood Pressure</th>
-                              <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase">Pulse</th>
-                              <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase">SpO2</th>
-                              <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase">Resp. Rate</th>
+                              <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase">{t('modals.consultationDetails.tableHeaders.date', { defaultValue: 'Date' })}</th>
+                              <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase">{t('modals.consultationDetails.tableHeaders.temperature', { defaultValue: 'Temperature' })}</th>
+                              <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase">{t('modals.consultationDetails.tableHeaders.bloodPressure', { defaultValue: 'Blood Pressure' })}</th>
+                              <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase">{t('modals.consultationDetails.tableHeaders.pulse', { defaultValue: 'Pulse' })}</th>
+                              <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase">{t('modals.consultationDetails.tableHeaders.spo2', { defaultValue: 'SpO2' })}</th>
+                              <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase">{t('modals.consultationDetails.tableHeaders.respiratoryRate', { defaultValue: 'Resp. Rate' })}</th>
                             </tr>
                           </thead>
                           <tbody className="divide-y divide-gray-200 dark:divide-gray-700">
@@ -266,21 +269,21 @@ const ConsultationDetailsModal = ({ isOpen, onClose, consultationId, onPatientCl
                                   {formatDateTime(reading.date)}
                                 </td>
                                 <td className="px-4 py-3 text-sm text-gray-900 dark:text-gray-100">
-                                  {reading.temperature ? `${reading.temperature}°C` : 'N/A'}
+                                  {reading.temperature ? `${reading.temperature}°C` : t('common.na', { defaultValue: 'N/A' })}
                                 </td>
                                 <td className="px-4 py-3 text-sm text-gray-900 dark:text-gray-100">
                                   {reading.systolic_bp && reading.diastolic_bp
                                     ? `${reading.systolic_bp}/${reading.diastolic_bp}`
-                                    : 'N/A'}
+                                    : t('common.na', { defaultValue: 'N/A' })}
                                 </td>
                                 <td className="px-4 py-3 text-sm text-gray-900 dark:text-gray-100">
-                                  {reading.pulse ? `${reading.pulse} bpm` : 'N/A'}
+                                  {reading.pulse ? `${reading.pulse} bpm` : t('common.na', { defaultValue: 'N/A' })}
                                 </td>
                                 <td className="px-4 py-3 text-sm text-gray-900 dark:text-gray-100">
-                                  {reading.spo2 ? `${reading.spo2}%` : 'N/A'}
+                                  {reading.spo2 ? `${reading.spo2}%` : t('common.na', { defaultValue: 'N/A' })}
                                 </td>
                                 <td className="px-4 py-3 text-sm text-gray-900 dark:text-gray-100">
-                                  {reading.respiratory_rate ? `${reading.respiratory_rate}/min` : 'N/A'}
+                                  {reading.respiratory_rate ? `${reading.respiratory_rate}/min` : t('common.na', { defaultValue: 'N/A' })}
                                 </td>
                               </tr>
                             ))}
@@ -288,14 +291,14 @@ const ConsultationDetailsModal = ({ isOpen, onClose, consultationId, onPatientCl
                         </table>
                       </div>
                     ) : (
-                      <p className="text-gray-500 dark:text-gray-400">No vital signs recorded around this consultation.</p>
+                      <p className="text-gray-500 dark:text-gray-400">{t('modals.consultationDetails.empty.biometrics', { defaultValue: 'No vital signs recorded around this consultation.' })}</p>
                     )}
                   </div>
                 )}
 
                 {activeTab === 'prescriptions' && (
                   <div className="space-y-4">
-                    <h3 className="text-xl font-semibold text-gray-900 dark:text-gray-100">Prescriptions</h3>
+                    <h3 className="text-xl font-semibold text-gray-900 dark:text-gray-100">{t('modals.consultationDetails.tabs.prescriptions', { defaultValue: 'Prescriptions' })}</h3>
                     {consultationData.prescriptions.length > 0 ? (
                       <div className="space-y-4">
                         {consultationData.prescriptions.map((prescription, index) => (
@@ -310,33 +313,33 @@ const ConsultationDetailsModal = ({ isOpen, onClose, consultationId, onPatientCl
                             </div>
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
                               <div>
-                                <span className="font-medium text-gray-600 dark:text-gray-400">Form:</span>
-                                <span className="ml-2 text-gray-900 dark:text-gray-100">{prescription.form || 'N/A'}</span>
+                                <span className="font-medium text-gray-600 dark:text-gray-400">{t('modals.consultationDetails.fields.form', { defaultValue: 'Form:' })}</span>
+                                <span className="ml-2 text-gray-900 dark:text-gray-100">{prescription.form || t('common.na', { defaultValue: 'N/A' })}</span>
                               </div>
                               <div>
-                                <span className="font-medium text-gray-600 dark:text-gray-400">Dosage:</span>
-                                <span className="ml-2 text-gray-900 dark:text-gray-100">{prescription.dosage || 'N/A'}</span>
+                                <span className="font-medium text-gray-600 dark:text-gray-400">{t('modals.consultationDetails.fields.dosage', { defaultValue: 'Dosage:' })}</span>
+                                <span className="ml-2 text-gray-900 dark:text-gray-100">{prescription.dosage || t('common.na', { defaultValue: 'N/A' })}</span>
                               </div>
                             </div>
                           </div>
                         ))}
                       </div>
                     ) : (
-                      <p className="text-gray-500 dark:text-gray-400">No prescriptions given during this consultation.</p>
+                      <p className="text-gray-500 dark:text-gray-400">{t('modals.consultationDetails.empty.prescriptions', { defaultValue: 'No prescriptions given during this consultation.' })}</p>
                     )}
                   </div>
                 )}
 
                 {activeTab === 'procedures' && (
                   <div className="space-y-4">
-                    <h3 className="text-xl font-semibold text-gray-900 dark:text-gray-100">Procedures</h3>
+                    <h3 className="text-xl font-semibold text-gray-900 dark:text-gray-100">{t('modals.consultationDetails.tabs.procedures', { defaultValue: 'Procedures' })}</h3>
                     {consultationData.procedures.length > 0 ? (
                       <div className="space-y-4">
                         {consultationData.procedures.map((procedure, index) => (
                           <div key={index} className="bg-gray-50 dark:bg-gray-900 rounded-lg p-4">
                             <div className="flex justify-between items-start mb-2">
                               <h4 className="font-medium text-gray-900 dark:text-gray-100">
-                                {procedure.procedure_name || procedure.procedure_type || 'Procedure'}
+                                {procedure.procedure_name || procedure.procedure_type || t('modals.consultationDetails.fields.procedure', { defaultValue: 'Procedure' })}
                               </h4>
                               <span className="text-sm text-gray-500 dark:text-gray-400">
                                 {formatDateTime(procedure.date)}
@@ -344,14 +347,14 @@ const ConsultationDetailsModal = ({ isOpen, onClose, consultationId, onPatientCl
                             </div>
                             {procedure.procedure_type && procedure.procedure_type !== procedure.procedure_name && (
                               <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">
-                                Type: {procedure.procedure_type}
+                                {t('modals.consultationDetails.fields.type', { defaultValue: 'Type:' })} {procedure.procedure_type}
                               </p>
                             )}
                           </div>
                         ))}
                       </div>
                     ) : (
-                      <p className="text-gray-500 dark:text-gray-400">No procedures performed during this consultation.</p>
+                      <p className="text-gray-500 dark:text-gray-400">{t('modals.consultationDetails.empty.procedures', { defaultValue: 'No procedures performed during this consultation.' })}</p>
                     )}
                   </div>
                 )}

@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 
 const ChatContext = createContext();
 
@@ -11,6 +12,7 @@ export const useChat = () => {
 };
 
 export const ChatProvider = ({ children }) => {
+  const { t } = useTranslation();
   const [messages, setMessages] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
   const [currentVannaId, setCurrentVannaId] = useState(null);
@@ -120,7 +122,9 @@ export const ChatProvider = ({ children }) => {
     const welcomeMessage = {
       id: 'welcome',
       type: 'bot',
-      content: "Welcome to the Hospital Data Assistant! Ask me questions about patient data, hospital data,... or any other database information.",
+      content: t('chatbot.welcome', {
+        defaultValue: "Welcome to the Hospital Data Assistant! Ask me questions about patient data, hospital data,... or any other database information."
+      }),
       timestamp: new Date()
     };
     setMessages([welcomeMessage]);
@@ -129,13 +133,15 @@ export const ChatProvider = ({ children }) => {
   // Session Management Functions
   const createNewSession = (title = null) => {
     const sessionId = `session_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
-    const sessionTitle = title || `Chat ${sessionCounter}`;
+    const sessionTitle = title || t('chat.sessions.defaultTitle', { count: sessionCounter, defaultValue: `Chat ${sessionCounter}` });
     const now = new Date();
 
     const welcomeMessage = {
       id: 'welcome',
       type: 'bot',
-      content: "Welcome to the Hospital Data Assistant! Ask me questions about patient data, hospital data,... or any other database information.",
+      content: t('chatbot.welcome', {
+        defaultValue: "Welcome to the Hospital Data Assistant! Ask me questions about patient data, hospital data,... or any other database information."
+      }),
       timestamp: now
     };
 
@@ -278,7 +284,9 @@ export const ChatProvider = ({ children }) => {
       const welcomeMessage = {
         id: 'welcome',
         type: 'bot',
-        content: "Welcome to the Hospital Data Assistant! Ask me questions about patient data, hospital data,... or any other database information.",
+        content: t('chatbot.welcome', {
+          defaultValue: "Welcome to the Hospital Data Assistant! Ask me questions about patient data, hospital data,... or any other database information."
+        }),
         timestamp: new Date()
       };
 

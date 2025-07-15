@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { useTheme } from '../../contexts/ThemeContext';
+import { useTranslation } from 'react-i18next';
 
 // Theme-aware color palettes
 const getColorPalette = (isDark) => ({
@@ -20,6 +21,7 @@ const getColorPalette = (isDark) => ({
 const Chart = ({ data }) => {
   const chartRef = useRef(null);
   const { isDark } = useTheme();
+  const { t } = useTranslation();
 
   useEffect(() => {
     if (!data || !chartRef.current || !window.Plotly) {
@@ -188,8 +190,8 @@ const Chart = ({ data }) => {
           <div class="flex items-center justify-center h-64" style="color: ${colors.danger}">
             <div class="text-center">
               <i class="fas fa-exclamation-triangle text-2xl mb-2"></i>
-              <p>Error rendering chart</p>
-              <p class="text-sm mt-2" style="color: ${colors.textSecondary}">Please try refreshing the page</p>
+              <p>${t('chart.errorRendering', { defaultValue: 'Error rendering chart' })}</p>
+              <p class="text-sm mt-2" style="color: ${colors.textSecondary}">${t('chart.tryRefreshing', { defaultValue: 'Please try refreshing the page' })}</p>
             </div>
           </div>
         `;
@@ -202,7 +204,7 @@ const Chart = ({ data }) => {
       <div className="flex items-center justify-center h-64 text-gray-500 dark:text-gray-400">
         <div className="text-center">
           <i className="fas fa-chart-bar text-2xl mb-2"></i>
-          <p>No chart data available</p>
+          <p>{t('chart.noData', { defaultValue: 'No chart data available' })}</p>
         </div>
       </div>
     );
@@ -223,7 +225,7 @@ const Chart = ({ data }) => {
       <div className="mt-3 flex justify-between items-center">
         <div className="text-xs text-gray-500 dark:text-gray-400">
           <i className="fas fa-info-circle mr-1"></i>
-          Interactive chart - hover for details
+          {t('chart.interactiveInfo', { defaultValue: 'Interactive chart - hover for details' })}
         </div>
         <div className="flex gap-2">
           <button
@@ -239,10 +241,11 @@ const Chart = ({ data }) => {
               }
             }}
             className="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-600 text-white text-sm rounded-md transition-colors shadow-sm hover:shadow-md"
-            title="Download as PNG"
+            title={t('chart.downloadAsPng', { defaultValue: 'Download as PNG' })}
+            aria-label={t('chart.download', { defaultValue: 'Download' })}
           >
             <i className="fas fa-download mr-1"></i>
-            Download
+            {t('chart.download', { defaultValue: 'Download' })}
           </button>
           <button
             onClick={() => {
@@ -251,7 +254,8 @@ const Chart = ({ data }) => {
               }
             }}
             className="px-3 py-1.5 bg-gray-600 hover:bg-gray-700 dark:bg-gray-500 dark:hover:bg-gray-600 text-white text-sm rounded-md transition-colors shadow-sm hover:shadow-md"
-            title="Resize chart"
+            title={t('chart.resize', { defaultValue: 'Resize chart' })}
+            aria-label={t('chart.resize', { defaultValue: 'Resize chart' })}
           >
             <i className="fas fa-expand-arrows-alt"></i>
           </button>

@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { useTranslation } from 'react-i18next';
 import { useTheme } from '../../contexts/ThemeContext';
 
 const Modal = ({
@@ -11,6 +12,7 @@ const Modal = ({
   originElement = null,
   size = 'medium' // 'small', 'medium', 'large'
 }) => {
+  const { t } = useTranslation();
   const { isDark } = useTheme();
   const modalRef = useRef(null);
   const backdropRef = useRef(null);
@@ -205,16 +207,16 @@ const Modal = ({
         >
           <div className="flex items-center">
             <h2 className="text-2xl font-semibold text-gray-900 dark:text-gray-100">
-              {title}
+              {t('modals.searchModal.title', { defaultValue: title })}
             </h2>
             <div className="ml-3 px-2 py-1 bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 text-xs font-medium rounded-full">
-              Search
+              {t('modals.searchModal.badge', { defaultValue: 'Search' })}
             </div>
           </div>
           <button
             onClick={handleClose}
             className="p-2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 transition-all duration-200 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-600 hover:scale-110"
-            aria-label="Close modal"
+            aria-label={t('buttons.closeModal', { defaultValue: 'Close modal' })}
           >
             <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -243,10 +245,10 @@ const Modal = ({
                 </div>
                 <div className="ml-3">
                   <h3 className="text-sm font-medium text-blue-800 dark:text-blue-200">
-                    Search Tips
+                    {t('modals.searchModal.tipsTitle', { defaultValue: 'Search Tips' })}
                   </h3>
                   <p className="mt-1 text-sm text-blue-700 dark:text-blue-300">
-                    Use the dropdown to select your search criteria, then enter your search term. Results will appear below.
+                    {t('modals.searchModal.tipsText', { defaultValue: 'Use the dropdown to select your search criteria, then enter your search term. Results will appear below.' })}
                   </p>
                 </div>
               </div>
