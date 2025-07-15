@@ -1,4 +1,5 @@
 import React from 'react';
+import PropTypes from 'prop-types';
 
 const StatCard = ({ title, value, icon, color = 'blue', onClick, clickable = false, isHidden = false }) => {
   const colorClasses = {
@@ -69,6 +70,20 @@ const StatCard = ({ title, value, icon, color = 'blue', onClick, clickable = fal
       {cardContent}
     </div>
   );
+};
+
+
+StatCard.propTypes = {
+  title: PropTypes.string.isRequired,
+  value: PropTypes.oneOfType([
+    PropTypes.string,
+    PropTypes.number
+  ]).isRequired,
+  icon: PropTypes.string.isRequired,
+  color: PropTypes.string,
+  onClick: PropTypes.func,
+  clickable: PropTypes.bool,
+  isHidden: PropTypes.bool
 };
 
 export default StatCard;

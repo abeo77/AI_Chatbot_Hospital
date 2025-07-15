@@ -1,5 +1,6 @@
 
 import React from 'react';
+import PropTypes from 'prop-types';
 import { useTranslation } from 'react-i18next';
 import LoadingSpinner from '../UI/LoadingSpinner';
 
@@ -43,6 +44,19 @@ const Widget = ({ title, icon, children, loading = false, error = null, classNam
       </div>
     </div>
   );
+};
+
+
+Widget.propTypes = {
+  title: PropTypes.string.isRequired,
+  icon: PropTypes.string,
+  children: PropTypes.node,
+  loading: PropTypes.bool,
+  error: PropTypes.oneOfType([
+    PropTypes.string,
+    PropTypes.object
+  ]),
+  className: PropTypes.string
 };
 
 export default Widget;

@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import authFetch from '../utils/authFetch';
 import { useTranslation } from 'react-i18next';
 import ChatMessage from '../components/Chat/ChatMessage';
 import ChatInput from '../components/Chat/ChatInput';

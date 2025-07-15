@@ -1,5 +1,6 @@
 
 import React, { useState } from 'react';
+import PropTypes from 'prop-types';
 import { useTranslation } from 'react-i18next';
 import { useChat } from '../../contexts/ChatContext';
 
@@ -320,6 +321,12 @@ const ChatHistorySidebar = ({ isOpen, onToggle }) => {
       )}
     </>
   );
+};
+
+
+ChatHistorySidebar.propTypes = {
+  isOpen: PropTypes.bool,
+  onToggle: PropTypes.func
 };
 
 export default ChatHistorySidebar;

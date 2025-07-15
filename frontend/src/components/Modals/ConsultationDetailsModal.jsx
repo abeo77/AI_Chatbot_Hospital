@@ -1,4 +1,6 @@
 import React, { useState, useEffect } from 'react';
+import PropTypes from 'prop-types';
+import authFetch from '../../utils/authFetch';
 import { useTranslation } from 'react-i18next';
 import LoadingSpinner from '../UI/LoadingSpinner';
 
@@ -365,6 +367,18 @@ const ConsultationDetailsModal = ({ isOpen, onClose, consultationId, onPatientCl
       </div>
     </div>
   );
+};
+
+
+ConsultationDetailsModal.propTypes = {
+  isOpen: PropTypes.bool.isRequired,
+  onClose: PropTypes.func.isRequired,
+  consultationId: PropTypes.oneOfType([
+    PropTypes.string,
+    PropTypes.number
+  ]),
+  onPatientClick: PropTypes.func,
+  onDoctorClick: PropTypes.func
 };
 
 export default ConsultationDetailsModal;

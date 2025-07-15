@@ -1,4 +1,5 @@
 import React from 'react';
+import PropTypes from 'prop-types';
 import { useTranslation } from 'react-i18next';
 
 const LoadingSpinner = ({ size = 'md', text = '' }) => {
@@ -22,6 +23,12 @@ const LoadingSpinner = ({ size = 'md', text = '' }) => {
       )}
     </div>
   );
+};
+
+
+LoadingSpinner.propTypes = {
+  size: PropTypes.oneOf(['sm', 'md', 'lg', 'xl']),
+  text: PropTypes.string
 };
 
 export default LoadingSpinner;

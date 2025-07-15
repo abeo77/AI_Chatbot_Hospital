@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import PropTypes from 'prop-types';
 import { useTranslation } from 'react-i18next';
 import LoadingSpinner from '../UI/LoadingSpinner';
 import authFetch from '../../utils/authFetch';
@@ -23,6 +24,7 @@ const PatientDetailsModal = ({ isOpen, onClose, patientId }) => {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen, patientId]);
+
 
   const fetchPatientDetails = async () => {
     setLoading(true);
@@ -325,6 +327,16 @@ const PatientDetailsModal = ({ isOpen, onClose, patientId }) => {
       </div>
     </div>
   );
+};
+
+
+PatientDetailsModal.propTypes = {
+  isOpen: PropTypes.bool.isRequired,
+  onClose: PropTypes.func.isRequired,
+  patientId: PropTypes.oneOfType([
+    PropTypes.string,
+    PropTypes.number
+  ])
 };
 
 export default PatientDetailsModal;

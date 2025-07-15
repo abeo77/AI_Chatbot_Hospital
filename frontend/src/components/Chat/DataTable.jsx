@@ -1,5 +1,6 @@
 
 import React from 'react';
+import PropTypes from 'prop-types';
 import { useTranslation } from 'react-i18next';
 
 
@@ -85,6 +86,13 @@ const DataTable = ({ data, maxHeight = "400px", isIntermediate = false }) => {
       </div>
     </div>
   );
+};
+
+
+DataTable.propTypes = {
+  data: PropTypes.array.isRequired,
+  maxHeight: PropTypes.string,
+  isIntermediate: PropTypes.bool
 };
 
 export default DataTable;
