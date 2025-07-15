@@ -714,8 +714,7 @@ const Chatbot = () => {
         console.warn("Plot error:", data.error);
         addMessage(t('chatbot.error.couldNotGenerateChart', { defaultValue: 'Could not generate a chart for this data.' }), 'bot');
       } else if (data.type === "no_chart") {
-        const message = data.message || t('chatbot.status.chartNotRecommended', { defaultValue: 'Chart not recommended for this type of data.' });
-        addMessage(message, 'bot');
+        addMessage(t('chatbot.status.chartNotRecommended', { defaultValue: 'Chart not recommended for this type of data.' }), 'bot');
       } else {
         addMessage(t('chatbot.error.chartNotGenerated', { defaultValue: 'Chart could not be generated at this time.' }), 'bot');
       }

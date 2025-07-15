@@ -25,7 +25,7 @@ async def generate_summary_stream_api(
         question = cache.get(id=id, field='question')
 
         if df is None or question is None:
-            raise HTTPException(status_code=404, detail={"type": "error", "error": f"Data not found in cache for id {id}"})
+            raise HTTPException(status_code=404, detail={"type": "error", "error": "Data not found"})
 
         # Fix: Ensure df is a proper DataFrame (same fix as in generate_plotly_figure)
         import pandas as pd
@@ -50,7 +50,7 @@ async def generate_summary_stream_api(
             # For empty dataframes, return a simple non-streaming response
             def empty_response():
                 import json
-                yield f"data: {json.dumps({'type': 'summary_result', 'id': id, 'summary': 'No data available to summarize.', 'stream_end': True})}\n\n"
+                yield f"data: {json.dumps({'type': 'summary_result', 'id': id, 'summary': 'No data available', 'stream_end': True})}\n\n"
 
             return StreamingResponse(empty_response(), media_type='text/event-stream')
         else:
@@ -82,7 +82,7 @@ async def generate_plotly_figure_api(
         sql = cache.get(id=id, field='sql')
 
         if df is None or question is None or sql is None:
-             raise HTTPException(status_code=404, detail={"type": "error", "error": f"Required data not found in cache for id {id}"})
+             raise HTTPException(status_code=404, detail={"type": "error", "error": "Required data not found"})
 
         # Fix: Ensure df is a proper DataFrame
         import pandas as pd
@@ -98,14 +98,14 @@ async def generate_plotly_figure_api(
                 return {
                     "type": "error",
                     "id": id,
-                    "error": f"Invalid DataFrame format in cache: {str(e)}"
+                    "error": str(e)
                 }
         elif not isinstance(df, pd.DataFrame):
 
             return {
                 "type": "error",
                 "id": id,
-                "error": f"Invalid data type in cache: expected DataFrame, got {type(df)}"
+                "error": f"Invalid data type: {type(df)}"
             }
 
 
@@ -117,7 +117,7 @@ async def generate_plotly_figure_api(
             return {
                 "type": "error",
                 "id": id,
-                "error": "No data available to generate chart"
+                "error": "No data available"
             }
 
         # Check if this was generated using intermediate SQL
@@ -135,8 +135,7 @@ async def generate_plotly_figure_api(
         if not should_generate or not plotly_code:
             return {
                 "type": "no_chart",
-                "id": id,
-                "message": "Chart generation not recommended for this data"
+                "id": id
             }
 
         # Execute the plotly code to generate the figure
@@ -299,7 +298,7 @@ async def generate_plotly_figure_api(
             return {
                 "type": "error",
                 "id": id,
-                "error": f"Failed to generate chart: {str(e)}",
+                "error": str(e),
                 "plotly_code": plotly_code
             }
 
