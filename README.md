@@ -129,13 +129,31 @@ When a user asks a question:
 - **LLM Processing**: Sends enriched prompt to Ollama model
 - **Streaming Response**: Returns SQL + explanations via Server-Sent Events
 
-**4. SQL Execution & Results**
+**4. Intelligent SQL Processing**
+
+**Intermediate SQL Execution**:
+When the LLM determines that data exploration is needed to answer a question accurately, it can generate intermediate SQL queries:
+
+- **Multi-step Analysis**: The system can execute multiple intermediate queries to understand data structure and content
+- **Data Exploration**: Each intermediate query explores specific aspects of the data (e.g., checking available values, understanding relationships)
+- **Context Building**: Results from intermediate queries are added to the model's context for generating the final, accurate SQL
+- **Iterative Refinement**: Up to 5 iterations of intermediate queries can be executed to build comprehensive understanding
+- **Streaming Feedback**: Users see each intermediate step with explanations like "Executing intermediate query #1 to explore data..."
+
+**Auto SQL Correction**:
+When SQL execution fails, the system automatically attempts to fix the query:
+
+- **Error Analysis**: The LLM analyzes the original question, failed SQL, and database error message
+- **Context Enhancement**: Retrieves relevant table schemas, documentation, and similar successful queries
+- **Intelligent Correction**: Generates a corrected SQL query that addresses the specific error while maintaining the original intent
+- **Validation**: Ensures the corrected SQL is syntactically valid and different from the original
+- **Fallback Handling**: If correction fails, provides detailed error information to the user
 
 **SQL Execution** (`run_sql_api()`):
 - Validates and executes generated SQL on hospital database
-- Applies automatic `LIMIT` for safety
-- **Error Handling**: Attempts SQL correction on failures
-- Returns results as pandas DataFrame
+- Applies automatic `LIMIT` for safety (configurable via `MAX_SQL_ROWS`)
+- **Error Handling**: Automatic correction attempts with detailed error reporting
+- Returns results as pandas DataFrame with size limits for performance
 
 **Data Visualization**:
 - **Summaries** (`/api/analysis/generate_summary_stream`): LLM creates data insights
@@ -212,6 +230,11 @@ CACHE_DIR=persistent_cache
 MAX_SQL_ROWS=1000
 MAX_DF_SIZE_MB=50
 SAMPLE_DF_SIZE_MB=10
+
+# Advanced SQL Features (Optional - defaults provided)
+ENABLE_INTERMEDIATE_SQL=True
+MAX_INTERMEDIATE_ITERATIONS=5
+ENABLE_AUTO_CORRECTION=True
 ```
 
 ### Important Notes
@@ -222,6 +245,13 @@ SAMPLE_DF_SIZE_MB=10
   - **App DB**: Contains user accounts, chat sessions, and application data
 - All database ports must be valid (1-65535)
 - Chat history persists in the `CACHE_DIR` directory
+
+### Advanced SQL Features Configuration
+
+- **Intermediate SQL**: Set `ENABLE_INTERMEDIATE_SQL=True` to allow multi-step data exploration
+- **Auto Correction**: Set `ENABLE_AUTO_CORRECTION=True` to automatically fix failed SQL queries
+- **Iteration Limits**: `MAX_INTERMEDIATE_ITERATIONS` controls how many intermediate queries can be executed (default: 5)
+- These features require `allow_llm_to_see_data=True` to function properly
 
 ## 🚀 Quick Start
 
@@ -318,8 +348,8 @@ The FastAPI backend provides comprehensive API documentation:
 - `POST /refresh` - Token refresh
 
 **SQL Generation** (`/api/v1/sql/`):
-- `GET /generate_sql` - Natural language to SQL (streaming)
-- `GET /run_sql` - Execute generated SQL
+- `GET /generate_sql` - Natural language to SQL with intermediate SQL support (streaming)
+- `GET /run_sql` - Execute generated SQL with automatic error correction
 
 **Data Analysis** (`/api/v1/analysis/`):
 - `GET /generate_summary_stream` - AI-generated data summaries
@@ -356,6 +386,66 @@ The application provides comprehensive logging:
 - **Performance Monitoring**: Request timing and processing metrics
 
 ## 🧩 Advanced Features
+
+### Intelligent SQL Processing
+
+#### **Intermediate SQL Execution**
+
+The system supports sophisticated multi-step SQL generation for complex queries that require data exploration:
+
+**How It Works**:
+1. **Detection**: When the LLM determines that understanding the data structure or content is necessary, it generates an intermediate SQL query
+2. **Execution**: The intermediate query is executed to explore the database (e.g., checking available values, understanding relationships)
+3. **Context Enhancement**: Results are added to the model's context as markdown tables
+4. **Iteration**: The process can repeat up to 5 times for comprehensive data understanding
+5. **Final Generation**: With full context, the LLM generates the accurate final SQL query
+
+**Key Features**:
+- **Multi-step Analysis**: Handles complex questions requiring data exploration
+- **Real-time Feedback**: Users see each intermediate step with explanations
+- **Context Preservation**: All intermediate results are maintained in chat history
+- **Safety Limits**: Configurable limits prevent infinite loops and excessive resource usage
+- **Streaming Interface**: Progressive display of intermediate queries and results
+
+**Example Workflow**:
+```
+User: "Show me all patients with diabetes"
+
+Step 1: Intermediate SQL - "SELECT DISTINCT diagnosis FROM patients
+                           WHERE diagnosis ILIKE '%diabetes%' LIMIT 20"
+        → Explores exact diabetes-related diagnosis strings in database
+        → Results: "Type 2 Diabetes Mellitus", "Diabetes Type 1", "Gestational Diabetes"
+
+Step 2: Final SQL - "SELECT patient_id, patient_name, diagnosis, diagnosis_date
+                     FROM patients
+                     WHERE diagnosis IN ('Type 2 Diabetes Mellitus', 'Diabetes Type 1', 'Gestational Diabetes')
+                     ORDER BY diagnosis_date DESC"
+```
+
+#### **Automatic SQL Correction**
+
+When SQL execution fails, the system intelligently attempts to fix the query:
+
+**Correction Process**:
+1. **Error Analysis**: Captures the original question, failed SQL, and database error message
+2. **Context Retrieval**: Fetches relevant table schemas, documentation, and successful query examples
+3. **Intelligent Repair**: LLM analyzes the error and generates a corrected SQL query
+4. **Validation**: Ensures the correction is syntactically valid and addresses the specific error
+5. **Execution**: Attempts to run the corrected SQL automatically
+
+**Correction Capabilities**:
+- **Syntax Errors**: Fixes SQL syntax issues (missing commas, incorrect keywords)
+- **Schema Mismatches**: Corrects table/column name errors using available DDL
+- **Type Mismatches**: Resolves data type conflicts and casting issues
+- **Logic Errors**: Improves query logic based on similar successful examples
+- **Performance Issues**: Adds appropriate indexes or query optimizations
+
+**Error Handling Flow**:
+```
+Original SQL Fails → Auto-Correction Attempt → Success/Failure Response
+                                            ↓
+                  If Correction Fails → Detailed Error Report with Context
+```
 
 ### Vector Search & Embeddings
 
